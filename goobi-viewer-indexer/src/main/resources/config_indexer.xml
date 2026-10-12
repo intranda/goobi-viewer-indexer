@@ -688,6 +688,36 @@
 				</item>
 			</list>
 		</SORT_TITLE_SERIES>
+        
+        <GROUPID_PODCAST>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:relatedItem[@type="host"]/mods:recordInfo/mods:recordIdentifier[@source="podcastindex-guid"]</xpath>
+                    <addToDefault>false</addToDefault>
+                    <addUntokenizedVersion>false</addUntokenizedVersion>
+                </item>
+            </list>
+        </GROUPID_PODCAST>
+
+        <GROUPORDER_PODCAST>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:relatedItem[@type="host" and not(@otherType)]/mods:part/@order</xpath>
+                    <addToDefault>false</addToDefault>
+                    <addUntokenizedVersion>false</addUntokenizedVersion>
+                </item>
+            </list>
+        </GROUPORDER_PODCAST>
+        
+        <MD_TITLE_PODCAST>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:relatedItem[@type="host"][mods:recordInfo/mods:recordIdentifier/@source="podcastindex-guid"]/mods:titleInfo/mods:title</xpath>
+                    <addToDefault>true</addToDefault>
+                    <addUntokenizedVersion>true</addUntokenizedVersion>
+                </item>
+            </list>
+        </MD_TITLE_PODCAST>
 
 		<!-- This field is important, see chapter 2.11 of the manual -->
 		<MD_TITLE>
@@ -4023,6 +4053,111 @@
 				</item>
 			</list>
 		</MD_PROTECTION_LANG_DE>
+
+        <!-- MD_ARTIST_BROWSE (name, life period, place of birth) for term browsing -->
+        <MD_ARTIST_BROWSE_LANG_FR>
+            <list>
+                <item>
+                    <xpath>
+                        concat(lido:descriptiveMetadata/lido:eventWrap/lido:eventSet/lido:event[normalize-space(lido:eventType/skos:Concept/@rdf:about)="http://terminology.lido-schema.org/lido00028"]/lido:eventActor/lido:displayActorInRole[not(@xml:lang)
+                        or @xml:lang="fr"], ", ",
+                        lido:descriptiveMetadata/lido:eventWrap/lido:eventSet/lido:event[normalize-space(lido:eventType/skos:Concept/@rdf:about)="http://terminology.lido-schema.org/lido00028"]/lido:eventActor/lido:actorInRole/lido:actor[not(lido:vitalPlaceActor[normalize-space(@lido:type)="http://terminology.lido-schema.org/lido00783"]/skos:prefLabel)]/lido:vitalPlaceActor[normalize-space(@lido:type)="http://terminology.lido-schema.org/lido00780"]/skos:prefLabel[not(@xml:lang)
+                        or @xml:lang="fr"])
+                    </xpath>
+                    <xpath>
+                        concat(lido:descriptiveMetadata/lido:eventWrap/lido:eventSet/lido:event[normalize-space(lido:eventType/skos:Concept/@rdf:about)="http://terminology.lido-schema.org/lido00028"]/lido:eventActor[2]/lido:displayActorInRole[not(@xml:lang)
+                        or @xml:lang="fr"], ", ",
+                        lido:descriptiveMetadata/lido:eventWrap/lido:eventSet/lido:event[normalize-space(lido:eventType/skos:Concept/@rdf:about)="http://terminology.lido-schema.org/lido00028"]/lido:eventActor[2]/lido:actorInRole/lido:actor[not(lido:vitalPlaceActor[normalize-space(@lido:type)="http://terminology.lido-schema.org/lido00783"]/skos:prefLabel)]/lido:vitalPlaceActor[normalize-space(@lido:type)="http://terminology.lido-schema.org/lido00780"]/skos:prefLabel[not(@xml:lang)
+                        or @xml:lang="fr"])
+                    </xpath>
+                    <addToDefault>false</addToDefault>
+                    <addSortField>false</addSortField>
+                    <replace regex="(.*) \|(.*)">$1</replace>
+                    <replace regex="\(\*([0-9]+)\)">* $1</replace>
+                    <replace regex="^, "/>
+                    <replace regex=",$"/>
+                    <replace regex="^,$"/>
+                </item>
+            </list>
+        </MD_ARTIST_BROWSE_LANG_FR>
+
+        <!-- TODO: Index @lang="de" once available -->
+        <MD_ARTIST_BROWSE_LANG_DE>
+            <list>
+                <item>
+                    <xpath>
+                        concat(lido:descriptiveMetadata/lido:eventWrap/lido:eventSet/lido:event[normalize-space(lido:eventType/skos:Concept/@rdf:about)="http://terminology.lido-schema.org/lido00028"]/lido:eventActor/lido:displayActorInRole[not(@xml:lang)
+                        or @xml:lang="fr"], ", ",
+                        lido:descriptiveMetadata/lido:eventWrap/lido:eventSet/lido:event[normalize-space(lido:eventType/skos:Concept/@rdf:about)="http://terminology.lido-schema.org/lido00028"]/lido:eventActor/lido:actorInRole/lido:actor[not(lido:vitalPlaceActor[normalize-space(@lido:type)="http://terminology.lido-schema.org/lido00783"]/skos:prefLabel)]/lido:vitalPlaceActor[normalize-space(@lido:type)="http://terminology.lido-schema.org/lido00780"]/skos:prefLabel[@xml:lang="en"])
+                    </xpath>
+                    <xpath>
+                        concat(lido:descriptiveMetadata/lido:eventWrap/lido:eventSet/lido:event[normalize-space(lido:eventType/skos:Concept/@rdf:about)="http://terminology.lido-schema.org/lido00028"]/lido:eventActor[2]/lido:displayActorInRole[not(@xml:lang)
+                        or @xml:lang="fr"], ", ",
+                        lido:descriptiveMetadata/lido:eventWrap/lido:eventSet/lido:event[normalize-space(lido:eventType/skos:Concept/@rdf:about)="http://terminology.lido-schema.org/lido00028"]/lido:eventActor[2]/lido:actorInRole/lido:actor[not(lido:vitalPlaceActor[normalize-space(@lido:type)="http://terminology.lido-schema.org/lido00783"]/skos:prefLabel)]/lido:vitalPlaceActor[normalize-space(@lido:type)="http://terminology.lido-schema.org/lido00780"]/skos:prefLabel[@xml:lang="en"])
+                    </xpath>
+                    <addToDefault>false</addToDefault>
+                    <addSortField>false</addSortField>
+                    <replace regex="(.*) \|(.*)">$1</replace>
+                    <replace regex="\(\*([0-9]+)\)">geb. $1</replace>
+                    <replace regex="^, "/>
+                    <replace regex=",$"/>
+                    <replace regex="^,$"/>
+                </item>
+            </list>
+        </MD_ARTIST_BROWSE_LANG_DE>
+
+        <MD_ARTIST_BROWSE_LANG_EN>
+            <list>
+                <item>
+                    <xpath>
+                        concat(lido:descriptiveMetadata/lido:eventWrap/lido:eventSet/lido:event[normalize-space(lido:eventType/skos:Concept/@rdf:about)="http://terminology.lido-schema.org/lido00028"]/lido:eventActor/lido:displayActorInRole[not(@xml:lang)
+                        or @xml:lang="fr"], ", ",
+                        lido:descriptiveMetadata/lido:eventWrap/lido:eventSet/lido:event[normalize-space(lido:eventType/skos:Concept/@rdf:about)="http://terminology.lido-schema.org/lido00028"]/lido:eventActor/lido:actorInRole/lido:actor[not(lido:vitalPlaceActor[normalize-space(@lido:type)="http://terminology.lido-schema.org/lido00783"]/skos:prefLabel)]/lido:vitalPlaceActor[normalize-space(@lido:type)="http://terminology.lido-schema.org/lido00780"]/skos:prefLabel[@xml:lang="en"])
+                    </xpath>
+                    <xpath>
+                        concat(lido:descriptiveMetadata/lido:eventWrap/lido:eventSet/lido:event[normalize-space(lido:eventType/skos:Concept/@rdf:about)="http://terminology.lido-schema.org/lido00028"]/lido:eventActor[2]/lido:displayActorInRole[not(@xml:lang)
+                        or @xml:lang="fr"], ", ",
+                        lido:descriptiveMetadata/lido:eventWrap/lido:eventSet/lido:event[normalize-space(lido:eventType/skos:Concept/@rdf:about)="http://terminology.lido-schema.org/lido00028"]/lido:eventActor[2]/lido:actorInRole/lido:actor[not(lido:vitalPlaceActor[normalize-space(@lido:type)="http://terminology.lido-schema.org/lido00783"]/skos:prefLabel)]/lido:vitalPlaceActor[normalize-space(@lido:type)="http://terminology.lido-schema.org/lido00780"]/skos:prefLabel[@xml:lang="en"])
+                    </xpath>
+                    <addToDefault>false</addToDefault>
+                    <addSortField>false</addSortField>
+                    <replace regex="(.*) \|(.*)">$1</replace>
+                    <replace regex="\(\*([0-9]+)\)">b. $1</replace>
+                    <replace regex="^, "/>
+                    <replace regex=",$"/>
+                    <replace regex="^,$"/>
+                </item>
+            </list>
+        </MD_ARTIST_BROWSE_LANG_EN>
+
+        <!-- SORT_ARTIST_BROWSE_SORT is used for sorting the artists in term browsing -->
+        <MD_ARTIST_BROWSE_SORT>
+            <list>
+                <item>
+                    <xpath>
+                        concat(lido:descriptiveMetadata/lido:eventWrap/lido:eventSet/lido:event[normalize-space(lido:eventType/skos:Concept/@rdf:about)="http://terminology.lido-schema.org/lido00028"]/lido:eventActor/lido:actorInRole/lido:actor/lido:nameActorSet/lido:appellationValue[@lido:label="surname"][not(@xml:lang)
+                        or @xml:lang="fr"], " ",
+                        lido:descriptiveMetadata/lido:eventWrap/lido:eventSet/lido:event[normalize-space(lido:eventType/skos:Concept/@rdf:about)="http://terminology.lido-schema.org/lido00028"]/lido:eventActor/lido:actorInRole/lido:actor/lido:nameActorSet/lido:appellationValue[@lido:label="forename"][not(@xml:lang)
+                        or @xml:lang="fr"])
+                    </xpath>
+                    <xpath>
+                        concat(lido:descriptiveMetadata/lido:eventWrap/lido:eventSet/lido:event[normalize-space(lido:eventType/skos:Concept/@rdf:about)="http://terminology.lido-schema.org/lido00028"]/lido:eventActor[2]/lido:actorInRole/lido:actor/lido:nameActorSet/lido:appellationValue[@lido:label="surname"][not(@xml:lang)
+                        or @xml:lang="fr"], " ",
+                        lido:descriptiveMetadata/lido:eventWrap/lido:eventSet/lido:event[normalize-space(lido:eventType/skos:Concept/@rdf:about)="http://terminology.lido-schema.org/lido00028"]/lido:eventActor[2]/lido:actorInRole/lido:actor/lido:nameActorSet/lido:appellationValue[@lido:label="forename"][not(@xml:lang)
+                        or @xml:lang="fr"])
+                    </xpath>
+                    <xpath>
+                        lido:descriptiveMetadata/lido:eventWrap/lido:eventSet/lido:event[normalize-space(lido:eventType/skos:Concept/@rdf:about)="http://terminology.lido-schema.org/lido00028"]/lido:eventActor/lido:actorInRole/lido:actor/lido:nameActorSet/lido:appellationValue[@lido:label="organisation_name"][not(@xml:lang)
+                        or @xml:lang="fr"]
+                    </xpath>
+                    <addToDefault>false</addToDefault>
+                    <addSortField>true</addSortField>
+                    <replace regex="^ "/>
+                    <replace regex=" $"/>
+                </item>
+            </list>
+        </MD_ARTIST_BROWSE_SORT>
+
 
 
     </fields>
