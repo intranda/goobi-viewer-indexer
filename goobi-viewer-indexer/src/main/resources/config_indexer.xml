@@ -692,7 +692,7 @@
         <GROUPID_PODCAST>
             <list>
                 <item>
-                    <xpath>mets:xmlData/mods:mods/mods:relatedItem[@type="host"]/mods:recordInfo/mods:recordIdentifier[@source="podcastindex-guid"]</xpath>
+                    <xpath>mets:xmlData/mods:mods/mods:relatedItem[@type="host" and @otherType="podcast"]/mods:recordInfo/mods:recordIdentifier</xpath>
                     <addToDefault>false</addToDefault>
                     <addUntokenizedVersion>false</addUntokenizedVersion>
                 </item>
@@ -702,9 +702,10 @@
         <GROUPORDER_PODCAST>
             <list>
                 <item>
-                    <xpath>mets:xmlData/mods:mods/mods:relatedItem[@type="host" and not(@otherType)]/mods:part/@order</xpath>
+                    <xpath>mets:xmlData/mods:mods/mods:part/@order</xpath>
                     <addToDefault>false</addToDefault>
                     <addUntokenizedVersion>false</addUntokenizedVersion>
+                    <replace string="-"></replace>
                 </item>
             </list>
         </GROUPORDER_PODCAST>
@@ -712,7 +713,7 @@
         <MD_TITLE_PODCAST>
             <list>
                 <item>
-                    <xpath>mets:xmlData/mods:mods/mods:relatedItem[@type="host"][mods:recordInfo/mods:recordIdentifier/@source="podcastindex-guid"]/mods:titleInfo/mods:title</xpath>
+                    <xpath>mets:xmlData/mods:mods/mods:relatedItem[@type="host" and @otherType="podcast"]/mods:titleInfo/mods:title</xpath>
                     <addToDefault>true</addToDefault>
                     <addUntokenizedVersion>true</addUntokenizedVersion>
                 </item>
@@ -3892,7 +3893,7 @@
         <GROUPID_NEWSPAPER>
             <list>
                 <item>
-                    <xpath>mets:xmlData/mods:mods/mods:relatedItem[@type="host"]/mods:recordInfo/mods:recordIdentifier</xpath>
+                    <xpath>mets:xmlData/mods:mods/mods:relatedItem[@type="host"]/mods:recordInfo/mods:recordIdentifier[not(@source)]</xpath>
                     <xpath>mets:xmlData/mods:mods/mods:recordInfo/mods:recordIdentifier[@source="zdb-ppn"]</xpath>
                     <addToDefault>false</addToDefault>
                     <addUntokenizedVersion>false</addUntokenizedVersion>
