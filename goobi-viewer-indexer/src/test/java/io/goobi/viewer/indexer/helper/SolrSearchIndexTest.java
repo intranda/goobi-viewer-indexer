@@ -205,6 +205,25 @@ class SolrSearchIndexTest extends AbstractSolrEnabledTest {
     }
 
     /**
+     * @see SolrSearchIndex#checkAndCreateGroupDoc(String,String,Map,long)
+     * @verifies not add thumbnail to default field
+     */
+    @Test
+    void checkAndCreateGroupDoc_shouldNotAddThumbnailToDefaultField() {
+        Map<String, String> moreMetadata = new HashMap<>();
+        moreMetadata.put("MD_TITLE", "title");
+        moreMetadata.put(SolrConstants.THUMBNAIL, "https://example.com/podcast.jpg");
+        SolrInputDocument doc =
+                searchIndex.checkAndCreateGroupDoc(SolrConstants.PREFIX_GROUPID + "TEST", "id10T", moreMetadata, UUID.randomUUID().toString());
+        Assertions.assertNotNull(doc);
+        Assertions.assertEquals("https://example.com/podcast.jpg", doc.getFieldValue(SolrConstants.THUMBNAIL));
+        String defaultValue = (String) doc.getFieldValue(SolrConstants.DEFAULT);
+        Assertions.assertNotNull(defaultValue);
+        Assertions.assertTrue(defaultValue.contains("title"));
+        Assertions.assertFalse(defaultValue.contains("podcast.jpg"));
+    }
+
+    /**
      * @see SolrSearchIndex#updateDoc(SolrDocument,Map)
      * @verifies update doc correctly
      */

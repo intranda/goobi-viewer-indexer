@@ -1227,6 +1227,8 @@ public abstract class Indexer {
      * @param writeStrategy
      * @should add group id as anchor pi to certain docstructs
      * @should not add group doc if group id equals anchor pi
+     * @should add thumbnail field to group doc
+     * @should remove group thumbnail field from index object
      */
     protected void addGroupDocs(IndexObject indexObj, ISolrWriteStrategy writeStrategy) {
         logger.trace("addGroupDocs");
@@ -1240,16 +1242,23 @@ public abstract class Indexer {
             String groupSuffix = groupIdField.replace(SolrConstants.PREFIX_GROUPID, "");
             Map<String, String> moreMetadata = new HashMap<>();
             String titleField = "MD_TITLE_" + groupSuffix;
+            String thumbnailField = SolrConstants.THUMBNAIL + "_" + groupSuffix;
+            List<LuceneField> groupOnlyFields = new ArrayList<>();
             for (LuceneField field : indexObj.getLuceneFields()) {
                 if (field.getField().endsWith(groupSuffix) && !field.getField().startsWith(SolrConstants.PREFIX_GROUPID)
                         && !field.getField().startsWith("GROUPORDER_")) {
                     if (titleField.equals(field.getField())) {
                         moreMetadata.put(SolrConstants.LABEL, field.getValue());
                     }
+                    if (thumbnailField.equals(field.getField())) {
+                        groupOnlyFields.add(field);
+                    }
                     // Add any MD_*_GROUPSUFFIX field to the group doc
                     moreMetadata.put(field.getField().replace("_" + groupSuffix, ""), field.getValue());
                 }
             }
+            // THUMBNAIL_GROUPSUFFIX is meant for the group doc only and has no matching field in the Solr schema
+            indexObj.getLuceneFields().removeAll(groupOnlyFields);
             String docstructType = groupSuffix.toLowerCase();
             moreMetadata.put(SolrConstants.DOCSTRCT, docstructType);
             if (indexObj.getAnchorPI() != null && indexObj.getAnchorPI().equals(entry.getValue())) {

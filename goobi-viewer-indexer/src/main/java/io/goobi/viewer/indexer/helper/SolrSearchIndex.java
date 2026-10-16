@@ -619,6 +619,7 @@ public final class SolrSearchIndex {
      * @should create updated document with all values if one already exists
      * @should add default field
      * @should add access conditions
+     * @should not add thumbnail to default field
      */
     public SolrInputDocument checkAndCreateGroupDoc(String groupIdField, String groupId, Map<String, String> metadata, String iddoc) {
         try {
@@ -651,7 +652,9 @@ public final class SolrSearchIndex {
             if (metadata != null) {
                 for (Entry<String, String> entry : metadata.entrySet()) {
                     doc.setField(entry.getKey(), entry.getValue());
-                    sbDefault.append(entry.getValue()).append(' ');
+                    if (!SolrConstants.THUMBNAIL.equals(entry.getKey())) {
+                        sbDefault.append(entry.getValue()).append(' ');
+                    }
                 }
             }
             doc.setField(SolrConstants.DEFAULT, sbDefault.toString().trim());

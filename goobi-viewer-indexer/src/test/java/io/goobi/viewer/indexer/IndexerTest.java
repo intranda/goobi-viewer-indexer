@@ -1085,4 +1085,50 @@ class IndexerTest extends AbstractSolrEnabledTest {
         assertEquals("ID123", indexObj.getAnchorPI());
         assertEquals(0, ((LazySolrWriteStrategy) strategy).getDocsToAdd().size());
     }
+
+    /**
+     * @throws IOException
+     * @see Indexer#addGroupDocs(IndexObject,ISolrWriteStrategy)
+     * @verifies add thumbnail field to group doc
+     */
+    @Test
+    void addGroupDocs_shouldAddThumbnailFieldToGroupDoc() throws IOException {
+        Indexer indexer = new MetsIndexer(hotfolder);
+        IndexObject indexObj = new IndexObject(UUID.randomUUID().toString());
+        indexObj.getGroupIds().put(SolrConstants.PREFIX_GROUPID + "PODCAST", "PODCAST123");
+        indexObj.addToLucene("MD_TITLE_PODCAST", "Podcast title");
+        indexObj.addToLucene("THUMBNAIL_PODCAST", "https://example.com/podcast.jpg");
+
+        ISolrWriteStrategy strategy = AbstractWriteStrategy.create(null, new HashMap<>(), hotfolder);
+        assertEquals(LazySolrWriteStrategy.class, strategy.getClass());
+
+        indexer.addGroupDocs(indexObj, strategy);
+        List<SolrInputDocument> docs = ((LazySolrWriteStrategy) strategy).getDocsToAdd();
+        assertEquals(1, docs.size());
+        assertEquals("PODCAST123", docs.get(0).getFieldValue(SolrConstants.PI));
+        assertEquals("Podcast title", docs.get(0).getFieldValue(SolrConstants.LABEL));
+        assertEquals("https://example.com/podcast.jpg", docs.get(0).getFieldValue(SolrConstants.THUMBNAIL));
+    }
+
+    /**
+     * @throws IOException
+     * @see Indexer#addGroupDocs(IndexObject,ISolrWriteStrategy)
+     * @verifies remove group thumbnail field from index object
+     */
+    @Test
+    void addGroupDocs_shouldRemoveGroupThumbnailFieldFromIndexObject() throws IOException {
+        Indexer indexer = new MetsIndexer(hotfolder);
+        IndexObject indexObj = new IndexObject(UUID.randomUUID().toString());
+        indexObj.getGroupIds().put(SolrConstants.PREFIX_GROUPID + "PODCAST", "PODCAST123");
+        indexObj.addToLucene(SolrConstants.THUMBNAIL, "episode.jpg");
+        indexObj.addToLucene("MD_TITLE_PODCAST", "Podcast title");
+        indexObj.addToLucene("THUMBNAIL_PODCAST", "https://example.com/podcast.jpg");
+
+        ISolrWriteStrategy strategy = AbstractWriteStrategy.create(null, new HashMap<>(), hotfolder);
+        indexer.addGroupDocs(indexObj, strategy);
+        assertNull(indexObj.getLuceneFieldWithName("THUMBNAIL_PODCAST"));
+        assertNotNull(indexObj.getLuceneFieldWithName("MD_TITLE_PODCAST"));
+        assertNotNull(indexObj.getLuceneFieldWithName(SolrConstants.THUMBNAIL));
+        assertEquals("episode.jpg", indexObj.getLuceneFieldWithName(SolrConstants.THUMBNAIL).getValue());
+    }
 }
