@@ -41,6 +41,7 @@ import org.junit.jupiter.api.Test;
 
 import de.intranda.digiverso.normdataimporter.model.NormData;
 import de.intranda.digiverso.normdataimporter.model.NormDataValue;
+import de.intranda.digiverso.normdataimporter.model.Record;
 import io.goobi.viewer.indexer.AbstractTest;
 import io.goobi.viewer.indexer.SolrIndexerDaemon;
 import io.goobi.viewer.indexer.helper.JDomXP.FileFormat;
@@ -64,6 +65,29 @@ class MetadataHelperTest extends AbstractTest {
         AbstractTest.setUpClass();
 
         hotfolder = new Hotfolder(SolrIndexerDaemon.getInstance().getConfiguration().getHotfolderPath());
+    }
+
+    /**
+     * @see MetadataHelper#fetchAuthorityRecord(String, String, int, MetadataHelper.AuthorityRecordRetriever)
+     * @verifies return null if retrieval throws NullPointerException
+     */
+    @Test
+    void fetchAuthorityRecord_shouldReturnNullIfRetrievalThrowsNullPointerException() {
+        Assertions.assertNull(MetadataHelper.fetchAuthorityRecord("https://d-nb.info/gnd/11856014X", null, 0, (url, proxyUrl, proxyPort) -> {
+            throw new NullPointerException("Cannot invoke \"java.lang.CharSequence.toString()\" because \"src\" is null");
+        }));
+    }
+
+    /**
+     * @see MetadataHelper#fetchAuthorityRecord(String, String, int, MetadataHelper.AuthorityRecordRetriever)
+     * @verifies return retrieved record
+     */
+    @Test
+    void fetchAuthorityRecord_shouldReturnRetrievedRecord() {
+        Record rec = new Record() {
+        };
+        Assertions.assertSame(rec,
+                MetadataHelper.fetchAuthorityRecord("https://d-nb.info/gnd/11856014X", null, 0, (url, proxyUrl, proxyPort) -> rec));
     }
 
     /**
@@ -197,6 +221,60 @@ class MetadataHelperTest extends AbstractTest {
         new GroupedMetadata().collectGroupMetadataValues(collectedEad, groupEntityFields, eleName, false, null, fieldConfig, jdomXP,
                 FileFormat.EAD);
         assertEquals(List.of("markervalue"), collectedEad.get(SolrConstants.MD_VALUE));
+    }
+
+    /**
+     * @see MetadataHelper#getGroupedMetadata(Element,GroupEntity,FieldConfig,String,StringBuilder,List,JDomXP,FileFormat)
+     * @verifies flag group as authority data incomplete if retrieval fails
+     */
+    @Test
+    void getGroupedMetadata_shouldFlagGroupAsAuthorityDataIncompleteIfRetrievalFails() throws Exception {
+        Configuration shippedConfig = new Configuration(new File("src/main/resources/config_indexer.xml").getAbsolutePath());
+        FieldConfig fieldConfig = shippedConfig.getMetadataConfigurationManager().getConfigurationListForField("MD_AUTHOR").get(0);
+        assertNotNull(fieldConfig.getGroupEntity());
+
+        Document docMods = JDomXP.readXmlFile("src/test/resources/METS/aggregation_mods_test.xml");
+        Element eleName = docMods.getRootElement().getChild("name", SolrIndexerDaemon.getInstance().getConfiguration().getNamespaces().get("mods"));
+        assertNotNull(eleName);
+        // Point authority lookup at an unreachable loopback address so NormDataImporter.getSingleRecord returns null
+        // (connection refused, deterministic and without any external network dependency).
+        eleName.removeAttribute("authority");
+        eleName.setAttribute("valueURI", "http://127.0.0.1:1/authority/test");
+
+        MetadataHelper.setAuthorityDataEnabled(true);
+        GroupedMetadata gmd = MetadataHelper.getGroupedMetadata(eleName, fieldConfig.getGroupEntity(), fieldConfig, "MD_AUTHOR",
+                new StringBuilder(), new ArrayList<>(), new JDomXP(docMods), FileFormat.METS);
+
+        assertTrue(gmd.isAuthorityDataIncomplete());
+    }
+
+    /**
+     * @see MetadataHelper#getGroupedMetadata(Element,GroupEntity,FieldConfig,String,StringBuilder,List,JDomXP,FileFormat)
+     * @verifies not leak authority data incomplete marker into fields
+     */
+    @Test
+    void getGroupedMetadata_shouldNotLeakAuthorityDataIncompleteMarkerIntoFields() throws Exception {
+        Configuration shippedConfig = new Configuration(new File("src/main/resources/config_indexer.xml").getAbsolutePath());
+        FieldConfig fieldConfig = shippedConfig.getMetadataConfigurationManager().getConfigurationListForField("MD_AUTHOR").get(0);
+        assertNotNull(fieldConfig.getGroupEntity());
+
+        Document docMods = JDomXP.readXmlFile("src/test/resources/METS/aggregation_mods_test.xml");
+        Element eleName = docMods.getRootElement().getChild("name", SolrIndexerDaemon.getInstance().getConfiguration().getNamespaces().get("mods"));
+        assertNotNull(eleName);
+        eleName.removeAttribute("authority");
+        eleName.setAttribute("valueURI", "http://127.0.0.1:1/authority/test");
+
+        MetadataHelper.setAuthorityDataEnabled(true);
+        GroupedMetadata gmd = MetadataHelper.getGroupedMetadata(eleName, fieldConfig.getGroupEntity(), fieldConfig, "MD_AUTHOR",
+                new StringBuilder(), new ArrayList<>(), new JDomXP(docMods), FileFormat.METS);
+
+        // The marker used internally to signal the failure must not end up as an actual metadata field
+        for (LuceneField field : gmd.getFields()) {
+            assertFalse(SolrConstants.BOOL_AUTHORITY_DATA_INCOMPLETE.equals(field.getField()));
+        }
+        for (LuceneField field : gmd.getAuthorityDataFields()) {
+            assertFalse(SolrConstants.BOOL_AUTHORITY_DATA_INCOMPLETE.equals(field.getField()));
+        }
     }
 
     /**
