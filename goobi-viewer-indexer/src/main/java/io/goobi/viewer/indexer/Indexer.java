@@ -148,6 +148,8 @@ public abstract class Indexer {
     static final String FOLDER_SUFFIX_DOWNLOADIMAGES = "_downloadimages";
     static final String FOLDER_SUFFIX_MEDIA = "_media";
     static final String FOLDER_SUFFIX_TXTCROWD = "_txtcrowd";
+    static final String FOLDER_SUFFIX_TRANSCRIPT = "_transcript";
+    static final String FOLDER_SUFFIX_VTT = "_vtt";
 
     /**
      * Suffixes of all data folders that may accompany a record file in the hotfolder ({@code <fileNameRoot><suffix>}). Resolving these
@@ -155,7 +157,7 @@ public abstract class Indexer {
      */
     public static final List<String> DATA_FOLDER_SUFFIXES = List.of("_tif", FOLDER_SUFFIX_MEDIA, "_txt", FOLDER_SUFFIX_TXTCROWD, "_wc", "_alto",
             "_neralto", FOLDER_SUFFIX_ALTOCROWD, "_xml", "_pdf", "_mix", "_src", "_ugc", "_cms", "_mei", "_tei", "_annotations",
-            FOLDER_SUFFIX_DOWNLOADIMAGES);
+            FOLDER_SUFFIX_TRANSCRIPT, FOLDER_SUFFIX_VTT, FOLDER_SUFFIX_DOWNLOADIMAGES);
 
     static final String LOG_COULD_NOT_BE_DELETED = "'{}' could not be deleted! Please delete it manually!";
     static final String LOG_FOUND_DATA_FOLDER = "Found data folder: {}";
@@ -2163,6 +2165,12 @@ public abstract class Indexer {
                     case "_annotations":
                         dataFolders.put(DataRepository.PARAM_ANNOTATIONS, path);
                         break;
+                    case FOLDER_SUFFIX_TRANSCRIPT:
+                        dataFolders.put(DataRepository.PARAM_TRANSCRIPT, path);
+                        break;
+                    case FOLDER_SUFFIX_VTT:
+                        dataFolders.put(DataRepository.PARAM_VTT, path);
+                        break;
                     case FOLDER_SUFFIX_DOWNLOADIMAGES:
                         dataFolders.put(DataRepository.PARAM_DOWNLOAD_IMAGES_TRIGGER, path);
                         break;
@@ -2232,6 +2240,12 @@ public abstract class Indexer {
         }
         if (dataFolders.get(DataRepository.PARAM_MEI) == null) {
             reindexSettings.put(DataRepository.PARAM_MEI, true);
+        }
+        if (dataFolders.get(DataRepository.PARAM_TRANSCRIPT) == null) {
+            reindexSettings.put(DataRepository.PARAM_TRANSCRIPT, true);
+        }
+        if (dataFolders.get(DataRepository.PARAM_VTT) == null) {
+            reindexSettings.put(DataRepository.PARAM_VTT, true);
         }
     }
 

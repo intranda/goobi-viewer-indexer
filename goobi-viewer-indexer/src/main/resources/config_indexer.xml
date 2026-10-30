@@ -61,6 +61,8 @@
 		<mixFolder>mix</mixFolder>
 		<cmsFolder>cms</cmsFolder>
         <meiFolder>mei</meiFolder>
+        <transcriptFolder>transcript</transcriptFolder>
+        <vttFolder>vtt</vttFolder>
 		<teiFolder>tei</teiFolder>
 		<cmdiFolder>cmdi</cmdiFolder>
 

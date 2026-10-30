@@ -104,6 +104,10 @@ public class DataRepository {
     public static final String PARAM_ANNOTATIONS = "annotationFolder";
     /** Constant <code>PARAM_MEI="meiFolder"</code> */
     public static final String PARAM_MEI = "meiFolder";
+    /** Constant <code>PARAM_TRANSCRIPT="transcriptFolder"</code> */
+    public static final String PARAM_TRANSCRIPT = "transcriptFolder";
+    /** Constant <code>PARAM_VTT="vttFolder"</code> */
+    public static final String PARAM_VTT = "vttFolder";
 
     /**
      * Data folder params that hold full-text content (ALTO, plain text, ABBYY, TEI word coordinates and their crowdsourcing variants). Used when
@@ -194,6 +198,8 @@ public class DataRepository {
         checkAndCreateDataSubdir(PARAM_CMS, createFolders);
         checkAndCreateDataSubdir(PARAM_ANNOTATIONS, createFolders);
         checkAndCreateDataSubdir(PARAM_MEI, createFolders);
+        checkAndCreateDataSubdir(PARAM_TRANSCRIPT, createFolders);
+        checkAndCreateDataSubdir(PARAM_VTT, createFolders);
 
         if (Files.exists(rootDir)) {
             valid = true;
@@ -310,6 +316,8 @@ public class DataRepository {
      * @should delete CMS folder correctly
      * @should delete annotations folder correctly
      * @should delete MEI folder correctly
+     * @should delete transcript folder correctly
+     * @should delete VTT folder correctly
      */
     public void deleteDataFoldersForRecord(String baseFileName) {
         deleteFolder(Paths.get(getDir(PARAM_ALTO).toAbsolutePath().toString(), baseFileName));
@@ -328,6 +336,8 @@ public class DataRepository {
         deleteFolder(Paths.get(getDir(PARAM_CMS).toAbsolutePath().toString(), baseFileName));
         deleteFolder(Paths.get(getDir(PARAM_ANNOTATIONS).toAbsolutePath().toString(), baseFileName));
         deleteFolder(Paths.get(getDir(PARAM_MEI).toAbsolutePath().toString(), baseFileName));
+        deleteFolder(Paths.get(getDir(PARAM_TRANSCRIPT).toAbsolutePath().toString(), baseFileName));
+        deleteFolder(Paths.get(getDir(PARAM_VTT).toAbsolutePath().toString(), baseFileName));
     }
 
     /**
@@ -442,6 +452,8 @@ public class DataRepository {
         moveDataFolderToRepository(toRepository, pi, PARAM_CMS);
         moveDataFolderToRepository(toRepository, pi, PARAM_ANNOTATIONS);
         moveDataFolderToRepository(toRepository, pi, PARAM_MEI);
+        moveDataFolderToRepository(toRepository, pi, PARAM_TRANSCRIPT);
+        moveDataFolderToRepository(toRepository, pi, PARAM_VTT);
 
         // METS
         if (getDir(PARAM_INDEXED_METS) != null) {
@@ -579,6 +591,8 @@ public class DataRepository {
      * @should delete annotations folder correctly
      * @should delete download images trigger folder correctly
      * @should delete MEI folder correctly
+     * @should delete transcript folder correctly
+     * @should delete VTT folder correctly
      */
     public static void deleteDataFoldersFromHotfolder(Map<String, Path> dataFolders, Map<String, Boolean> reindexSettings) {
         deleteDataFolder(dataFolders, reindexSettings, DataRepository.PARAM_ALTO);
@@ -598,6 +612,8 @@ public class DataRepository {
         deleteDataFolder(dataFolders, reindexSettings, DataRepository.PARAM_ANNOTATIONS);
         deleteDataFolder(dataFolders, reindexSettings, DataRepository.PARAM_DOWNLOAD_IMAGES_TRIGGER);
         deleteDataFolder(dataFolders, reindexSettings, DataRepository.PARAM_MEI);
+        deleteDataFolder(dataFolders, reindexSettings, DataRepository.PARAM_TRANSCRIPT);
+        deleteDataFolder(dataFolders, reindexSettings, DataRepository.PARAM_VTT);
     }
 
     /**
@@ -628,6 +644,7 @@ public class DataRepository {
      * @param reindexSettings Boolean map for data folders which are mapped for re-indexing (i.e. no new data folder in the hotfolder)
      * @param dataRepositories a {@link java.util.List} object.
      * @throws java.io.IOException
+     * @should move transcript and VTT folders to repository
      */
     public void copyAndDeleteAllDataFolders(String pi, Map<String, Path> dataFolders, Map<String, Boolean> reindexSettings,
             List<DataRepository> dataRepositories) throws IOException {
@@ -670,6 +687,9 @@ public class DataRepository {
         checkCopyAndDeleteDataFolder(pi, dataFolders, reindexSettings, DataRepository.PARAM_DOWNLOAD_IMAGES_TRIGGER, dataRepositories);
         // Delete MEI folder
         checkCopyAndDeleteDataFolder(pi, dataFolders, reindexSettings, DataRepository.PARAM_MEI, dataRepositories);
+        // Copy and delete podcast transcript (JSON) and WebVTT subtitle folders
+        checkCopyAndDeleteDataFolder(pi, dataFolders, reindexSettings, DataRepository.PARAM_TRANSCRIPT, dataRepositories);
+        checkCopyAndDeleteDataFolder(pi, dataFolders, reindexSettings, DataRepository.PARAM_VTT, dataRepositories);
     }
 
     /**

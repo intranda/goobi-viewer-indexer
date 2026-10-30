@@ -21,6 +21,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -96,6 +97,8 @@ class DataRepositoryTest extends AbstractTest {
         Assertions.assertTrue(dataRepository.getDir(DataRepository.PARAM_CMS).toFile().isDirectory());
         Assertions.assertTrue(dataRepository.getDir(DataRepository.PARAM_ANNOTATIONS).toFile().isDirectory());
         Assertions.assertTrue(dataRepository.getDir(DataRepository.PARAM_MEI).toFile().isDirectory());
+        Assertions.assertTrue(dataRepository.getDir(DataRepository.PARAM_TRANSCRIPT).toFile().isDirectory());
+        Assertions.assertTrue(dataRepository.getDir(DataRepository.PARAM_VTT).toFile().isDirectory());
     }
 
     /**
@@ -127,6 +130,8 @@ class DataRepositoryTest extends AbstractTest {
         Assertions.assertTrue(dataRepository.getDir(DataRepository.PARAM_CMS).toFile().isDirectory());
         Assertions.assertTrue(dataRepository.getDir(DataRepository.PARAM_ANNOTATIONS).toFile().isDirectory());
         Assertions.assertTrue(dataRepository.getDir(DataRepository.PARAM_MEI).toFile().isDirectory());
+        Assertions.assertTrue(dataRepository.getDir(DataRepository.PARAM_TRANSCRIPT).toFile().isDirectory());
+        Assertions.assertTrue(dataRepository.getDir(DataRepository.PARAM_VTT).toFile().isDirectory());
     }
 
     /**
@@ -168,6 +173,8 @@ class DataRepositoryTest extends AbstractTest {
         Assertions.assertNotNull(dataRepository.getDir(DataRepository.PARAM_CMS));
         Assertions.assertNotNull(dataRepository.getDir(DataRepository.PARAM_ANNOTATIONS));
         Assertions.assertNotNull(dataRepository.getDir(DataRepository.PARAM_MEI));
+        Assertions.assertNotNull(dataRepository.getDir(DataRepository.PARAM_TRANSCRIPT));
+        Assertions.assertNotNull(dataRepository.getDir(DataRepository.PARAM_VTT));
     }
 
     /**
@@ -198,6 +205,8 @@ class DataRepositoryTest extends AbstractTest {
         Assertions.assertNotNull(dataRepository.getDir(DataRepository.PARAM_CMS));
         Assertions.assertNotNull(dataRepository.getDir(DataRepository.PARAM_ANNOTATIONS));
         Assertions.assertNotNull(dataRepository.getDir(DataRepository.PARAM_MEI));
+        Assertions.assertNotNull(dataRepository.getDir(DataRepository.PARAM_TRANSCRIPT));
+        Assertions.assertNotNull(dataRepository.getDir(DataRepository.PARAM_VTT));
     }
 
     /**
@@ -481,6 +490,60 @@ class DataRepositoryTest extends AbstractTest {
         Assertions.assertTrue(dataFolder.exists());
         useRepository.deleteDataFoldersForRecord(BASE_FILE_NAME);
         Assertions.assertFalse(dataFolder.exists());
+    }
+
+    /**
+     * @see DataRepository#deleteDataFoldersForRecord(String)
+     * @verifies delete transcript folder correctly
+     */
+    @Test
+    void deleteDataFoldersForRecord_shouldDeleteTranscriptFolderCorrectly() throws Exception {
+        DataRepository useRepository = new DataRepository("target/viewer/data/", true);
+        File dataFolder = new File(useRepository.getDir(DataRepository.PARAM_TRANSCRIPT).toAbsolutePath().toString(), BASE_FILE_NAME);
+        Assertions.assertTrue(dataFolder.mkdirs());
+        Assertions.assertTrue(dataFolder.exists());
+        useRepository.deleteDataFoldersForRecord(BASE_FILE_NAME);
+        Assertions.assertFalse(dataFolder.exists());
+    }
+
+    /**
+     * @see DataRepository#deleteDataFoldersForRecord(String)
+     * @verifies delete VTT folder correctly
+     */
+    @Test
+    void deleteDataFoldersForRecord_shouldDeleteVTTFolderCorrectly() throws Exception {
+        DataRepository useRepository = new DataRepository("target/viewer/data/", true);
+        File dataFolder = new File(useRepository.getDir(DataRepository.PARAM_VTT).toAbsolutePath().toString(), BASE_FILE_NAME);
+        Assertions.assertTrue(dataFolder.mkdirs());
+        Assertions.assertTrue(dataFolder.exists());
+        useRepository.deleteDataFoldersForRecord(BASE_FILE_NAME);
+        Assertions.assertFalse(dataFolder.exists());
+    }
+
+    /**
+     * @see DataRepository#copyAndDeleteAllDataFolders(String,Map,Map,List)
+     * @verifies move transcript and VTT folders to repository
+     */
+    @Test
+    void copyAndDeleteAllDataFolders_shouldMoveTranscriptAndVTTFoldersToRepository() throws Exception {
+        DataRepository useRepository = new DataRepository("target/viewer/data/", true);
+        Path sourceRoot = Files.createDirectories(Paths.get("target/indexer/hotfolder_transcripts"));
+        Path transcriptFolder = Files.createDirectory(sourceRoot.resolve(BASE_FILE_NAME + "_transcript"));
+        Path vttFolder = Files.createDirectory(sourceRoot.resolve(BASE_FILE_NAME + "_vtt"));
+        Files.writeString(transcriptFolder.resolve("episode.json"), "{}");
+        Files.writeString(vttFolder.resolve("episode.vtt"), "WEBVTT");
+
+        Map<String, Path> dataFolders = new HashMap<>();
+        dataFolders.put(DataRepository.PARAM_TRANSCRIPT, transcriptFolder);
+        dataFolders.put(DataRepository.PARAM_VTT, vttFolder);
+        useRepository.copyAndDeleteAllDataFolders(BASE_FILE_NAME, dataFolders, new HashMap<>(), List.of(useRepository));
+
+        Path transcriptTarget = useRepository.getDir(DataRepository.PARAM_TRANSCRIPT).resolve(BASE_FILE_NAME);
+        Path vttTarget = useRepository.getDir(DataRepository.PARAM_VTT).resolve(BASE_FILE_NAME);
+        Assertions.assertTrue(Files.isRegularFile(transcriptTarget.resolve("episode.json")));
+        Assertions.assertTrue(Files.isRegularFile(vttTarget.resolve("episode.vtt")));
+        Assertions.assertFalse(Files.exists(transcriptFolder));
+        Assertions.assertFalse(Files.exists(vttFolder));
     }
 
     /**
@@ -855,6 +918,38 @@ class DataRepositoryTest extends AbstractTest {
         Assertions.assertTrue(dataFolder.exists());
 
         DataRepository.deleteDataFoldersFromHotfolder(Collections.singletonMap(DataRepository.PARAM_MEI, dataFolder.toPath()),
+                Collections.emptyMap());
+        Assertions.assertFalse(dataFolder.exists());
+    }
+
+    /**
+     * @see DataRepository#deleteDataFoldersFromHotfolder(Map,Map)
+     * @verifies delete transcript folder correctly
+     */
+    @Test
+    void deleteDataFoldersFromHotfolder_shouldDeleteTranscriptFolderCorrectly() throws Exception {
+        DataRepository useRepository = new DataRepository("target/viewer/data/", true);
+        File dataFolder = new File(useRepository.getRootDir().toAbsolutePath().toString(), DataRepository.PARAM_TRANSCRIPT);
+        Assertions.assertTrue(dataFolder.mkdirs());
+        Assertions.assertTrue(dataFolder.exists());
+
+        DataRepository.deleteDataFoldersFromHotfolder(Collections.singletonMap(DataRepository.PARAM_TRANSCRIPT, dataFolder.toPath()),
+                Collections.emptyMap());
+        Assertions.assertFalse(dataFolder.exists());
+    }
+
+    /**
+     * @see DataRepository#deleteDataFoldersFromHotfolder(Map,Map)
+     * @verifies delete VTT folder correctly
+     */
+    @Test
+    void deleteDataFoldersFromHotfolder_shouldDeleteVTTFolderCorrectly() throws Exception {
+        DataRepository useRepository = new DataRepository("target/viewer/data/", true);
+        File dataFolder = new File(useRepository.getRootDir().toAbsolutePath().toString(), DataRepository.PARAM_VTT);
+        Assertions.assertTrue(dataFolder.mkdirs());
+        Assertions.assertTrue(dataFolder.exists());
+
+        DataRepository.deleteDataFoldersFromHotfolder(Collections.singletonMap(DataRepository.PARAM_VTT, dataFolder.toPath()),
                 Collections.emptyMap());
         Assertions.assertFalse(dataFolder.exists());
     }

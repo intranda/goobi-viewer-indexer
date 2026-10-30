@@ -900,6 +900,10 @@ class IndexerTest extends AbstractSolrEnabledTest {
         assertTrue(
                 Files.isDirectory(Files
                         .createDirectory(Paths.get(hotfolder.getHotfolderPath().toString(), fileNameRoot + Indexer.FOLDER_SUFFIX_DOWNLOADIMAGES))));
+        assertTrue(Files.isDirectory(
+                Files.createDirectory(Paths.get(hotfolder.getHotfolderPath().toString(), fileNameRoot + Indexer.FOLDER_SUFFIX_TRANSCRIPT))));
+        assertTrue(Files.isDirectory(
+                Files.createDirectory(Paths.get(hotfolder.getHotfolderPath().toString(), fileNameRoot + Indexer.FOLDER_SUFFIX_VTT))));
 
         Map<String, Path> result = Indexer.checkDataFolders(hotfolder.getHotfolderPath(), fileNameRoot);
         assertNotNull(result);
@@ -918,6 +922,9 @@ class IndexerTest extends AbstractSolrEnabledTest {
         assertNotNull(result.get(DataRepository.PARAM_TEIMETADATA));
         assertNotNull(result.get(DataRepository.PARAM_ANNOTATIONS));
         assertNotNull(result.get(DataRepository.PARAM_DOWNLOAD_IMAGES_TRIGGER));
+        assertEquals(hotfolder.getHotfolderPath().resolve(fileNameRoot + Indexer.FOLDER_SUFFIX_TRANSCRIPT),
+                result.get(DataRepository.PARAM_TRANSCRIPT));
+        assertEquals(hotfolder.getHotfolderPath().resolve(fileNameRoot + Indexer.FOLDER_SUFFIX_VTT), result.get(DataRepository.PARAM_VTT));
     }
 
     /**
@@ -964,6 +971,8 @@ class IndexerTest extends AbstractSolrEnabledTest {
 
         Indexer.checkReindexSettings(Collections.emptyMap(), reindexSettings);
         assertTrue(reindexSettings.get(DataRepository.PARAM_MEDIA));
+        assertTrue(reindexSettings.get(DataRepository.PARAM_TRANSCRIPT));
+        assertTrue(reindexSettings.get(DataRepository.PARAM_VTT));
         assertTrue(reindexSettings.get(DataRepository.PARAM_FULLTEXT));
         assertTrue(reindexSettings.get(DataRepository.PARAM_FULLTEXTCROWD));
         assertTrue(reindexSettings.get(DataRepository.PARAM_TEIWC));
@@ -999,9 +1008,13 @@ class IndexerTest extends AbstractSolrEnabledTest {
         dataFolders.put(DataRepository.PARAM_CMS, p);
         dataFolders.put(DataRepository.PARAM_TEIMETADATA, p);
         dataFolders.put(DataRepository.PARAM_ANNOTATIONS, p);
+        dataFolders.put(DataRepository.PARAM_TRANSCRIPT, p);
+        dataFolders.put(DataRepository.PARAM_VTT, p);
 
         Indexer.checkReindexSettings(dataFolders, reindexSettings);
         assertNull(reindexSettings.get(DataRepository.PARAM_MEDIA));
+        assertNull(reindexSettings.get(DataRepository.PARAM_TRANSCRIPT));
+        assertNull(reindexSettings.get(DataRepository.PARAM_VTT));
         assertNull(reindexSettings.get(DataRepository.PARAM_FULLTEXT));
         assertNull(reindexSettings.get(DataRepository.PARAM_FULLTEXTCROWD));
         assertNull(reindexSettings.get(DataRepository.PARAM_TEIWC));
