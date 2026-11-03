@@ -321,6 +321,7 @@ public class MetsIndexer extends Indexer {
      * @should set access conditions correctly
      * @should write cms page texts into index
      * @should write shape metadata correctly
+     * @should add time marks of mapped time areas to docstructs
      * @should keep volume count up to date in anchor
      * @should read datecreated from mets with correct time zone
      * @should not add dateupdated if value already exists
@@ -1017,6 +1018,13 @@ public class MetsIndexer extends Indexer {
 
             // For shape page docs, create grouped metadata docs for their mapped docstruct
             if (DocType.SHAPE.name().equals(page.getDoc().getFieldValue(SolrConstants.DOCTYPE))) {
+                // Time marks of time-based areas (e.g. chapters of an audio file) go directly to the mapped docstruct
+                for (String timeField : new String[] { FIELD_TIME_START, FIELD_TIME_END }) {
+                    Object timeValue = page.getDoc().getFieldValue(timeField);
+                    if (timeValue != null) {
+                        ret.add(new LuceneField(timeField, String.valueOf(timeValue)));
+                    }
+                }
                 GroupedMetadata shapeGmd = new GroupedMetadata();
                 shapeGmd.getFields().add(new LuceneField(SolrConstants.METADATATYPE, DocType.SHAPE.name()));
                 shapeGmd.getFields().add(new LuceneField(SolrConstants.GROUPFIELD, String.valueOf(page.getDoc().getFieldValue(SolrConstants.IDDOC))));

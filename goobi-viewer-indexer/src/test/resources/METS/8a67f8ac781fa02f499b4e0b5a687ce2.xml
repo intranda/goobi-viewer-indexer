@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mets:mets OBJID="" xsi:schemaLocation="http://www.loc.gov/standards/premis/ http://www.loc.gov/standards/premis/v2/premis-v2-0.xsd http://www.loc.gov/mods/v3 http://www.loc.gov/standards/mods/v3/mods-3-7.xsd http://www.loc.gov/METS/ http://www.loc.gov/standards/mets/mets.xsd http://zvdd.gdz-cms.de/ 
+	  http://pfad/zu/schema/xsd/zvdd.xsd
+	   http://www.loc.gov/standards/mix/ http://www.loc.gov/standards/mix/mix.xsd" xmlns:mets="http://www.loc.gov/METS/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:mods="http://www.loc.gov/mods/v3" xmlns:premis="http://www.loc.gov/standards/premis/" xmlns:dv="http://dfg-viewer.de/" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <mets:metsHdr CREATEDATE="2026-10-26T08:31:12Z">
+      <mets:agent OTHERTYPE="SOFTWARE" ROLE="CREATOR" TYPE="OTHER">
+         <mets:name>Goobi -  - 2026-10-23T07:42:16Z</mets:name>
+      </mets:agent>
+   </mets:metsHdr>
+   <mets:dmdSec ID="DMDLOG_0000">
+      <mets:mdWrap MDTYPE="MODS">
+         <mets:xmlData>
+            <mods:mods>
+               <mods:name type="personal">
+                  <mods:role>
+                     <mods:roleTerm authority="marcrelator" type="code">aut</mods:roleTerm>
+                  </mods:role>
+                  <mods:namePart type="family">blauschwarzberlin</mods:namePart>
+                  <mods:displayForm>blauschwarzberlin</mods:displayForm>
+               </mods:name>
+               <mods:titleInfo>
+                  <mods:title>blauschwarzberlin. Der Literaturpodcast Folge #86 September 2026</mods:title>
+               </mods:titleInfo>
+               <mods:typeOfResource>sound recording</mods:typeOfResource>
+               <mods:originInfo>
+                  <mods:publisher>Maria-Christina Piwowarski und Ludwig Lohmann von blauschwarzberlin</mods:publisher>
+                  <mods:dateIssued displayLabel="displayDate">2026</mods:dateIssued>
+               </mods:originInfo>
+               <mods:language>
+                  <mods:languageTerm authority="iso639-2b" type="code">ger</mods:languageTerm>
+               </mods:language>
+               <mods:physicalDescription>
+                  <mods:digitalOrigin>born digital</mods:digitalOrigin>
+                  <mods:extent unit="duration">01:04:01</mods:extent>
+               </mods:physicalDescription>
+               <mods:abstract>In Folge 86 sprachen wir über:
+
+Marie Iljašenko: Menschen hören überhaupt nur sehr wenig (übersetzt von Julia Miesenböck, Anthea Verlag)
+
+Alice Horácková: Geteiltes Haus, (übersetzt von Sophia Marzolff, Diogenes)
+
+Dora Kaprálová: Die Mariborhypnose (übersetzt von Nataša von Kopp, Mikrotext)
+
+Jarka Kubsova, Im Licht des neuen Tages (S. Fischer)
+
+Štěpánka Jislová: Heartcore (übersetzt von Julia Miesenböck, Voland &amp; Quist)
+
+Anna Beata Háblová: Die Schicht (übersetzt von Julia Miesenböck, Geparden Verlag) (51:57)
+
+Petr Šesták: Ausgebrannt (Übersetzt von Christina Frankenberg, Parasitenpresse) (58:15)</mods:abstract>
+               <mods:recordInfo>
+                  <mods:recordIdentifier source="DE-609">8a67f8ac781fa02f499b4e0b5a687ce2</mods:recordIdentifier>
+               </mods:recordInfo>
+               <mods:part order="202609121" type="host">
+                  <mods:detail type="volume">
+                     <mods:number>86</mods:number>
+                  </mods:detail>
+               </mods:part>
+               <mods:relatedItem otherType="podcast" type="host">
+                  <mods:titleInfo>
+                     <mods:title>blauschwarzberlin - Der Literaturpodcast</mods:title>
+                  </mods:titleInfo>
+                  <mods:abstract>Wir sind Maria-Christina Piwowarski und Ludwig Lohmann und einmal im Monat öffnen wir eine Flasche Grauburgunder und sprechen über unsere letzten Lektüren.</mods:abstract>
+                  <mods:language>
+                     <mods:languageTerm authority="iso639-2b" type="code">ger</mods:languageTerm>
+                  </mods:language>
+                  <mods:recordInfo>
+                     <mods:recordIdentifier source="rss-id">705d3a8d-ac47-58ac-8933-ad7ecdea8203</mods:recordIdentifier>
+                  </mods:recordInfo>
+                  <mods:originInfo>
+                     <mods:publisher>Maria-Christina Piwowarski und Ludwig Lohmann von blauschwarzberlin</mods:publisher>
+                  </mods:originInfo>
+                  <mods:accessCondition type="use and reproduction">blauschwarzberlin 2019</mods:accessCondition>
+                  <mods:subject>
+                     <mods:topic>Arts</mods:topic>
+                     <mods:topic>Books</mods:topic>
+                     <mods:topic>Society &amp; Culture</mods:topic>
+                     <mods:topic>News</mods:topic>
+                     <mods:topic>Entertainment News</mods:topic>
+                     <mods:topic>Literatur</mods:topic>
+                     <mods:topic>Literaturkritik</mods:topic>
+                     <mods:topic>Buch</mods:topic>
+                     <mods:topic>Bücher</mods:topic>
+                     <mods:topic>blauschwarzberlin</mods:topic>
+                     <mods:topic>Buchmarkt</mods:topic>
+                     <mods:topic>Gegenwartsliteratur</mods:topic>
+                     <mods:topic>Podcast</mods:topic>
+                  </mods:subject>
+                  <mods:name type="personal">
+                     <mods:role>
+                        <mods:roleTerm authority="marcrelator" type="code">cre</mods:roleTerm>
+                     </mods:role>
+                     <mods:namePart type="family">blauschwarzberlin</mods:namePart>
+                     <mods:namePart type="given">Maria-Christina Piwowarski und Ludwig Lohmann von</mods:namePart>
+                     <mods:displayForm>blauschwarzberlin, Maria-Christina Piwowarski und Ludwig Lohmann von</mods:displayForm>
+                  </mods:name>
+               </mods:relatedItem>
+               <mods:originInfo eventType="publication">
+                  <mods:dateIssued encoding="iso8601">2026-09-12</mods:dateIssued>
+               </mods:originInfo>
+            </mods:mods>
+         </mets:xmlData>
+      </mets:mdWrap>
+   </mets:dmdSec>
+   <mets:dmdSec ID="DMDLOG_0001">
+      <mets:mdWrap MDTYPE="MODS">
+         <mets:xmlData>
+            <mods:mods>
+               <mods:titleInfo>
+                  <mods:title>Intro</mods:title>
+               </mods:titleInfo>
+            </mods:mods>
+         </mets:xmlData>
+      </mets:mdWrap>
+   </mets:dmdSec>
+   <mets:dmdSec ID="DMDLOG_0002">
+      <mets:mdWrap MDTYPE="MODS">
+         <mets:xmlData>
+            <mods:mods>
+               <mods:titleInfo>
+                  <mods:title>Marie Iljašenko: Menschen hören überhaupt nur sehr wenig (übersetzt von Julia Miesenböck, Anthea Verlag)</mods:title>
+               </mods:titleInfo>
+            </mods:mods>
+         </mets:xmlData>
+      </mets:mdWrap>
+   </mets:dmdSec>
+   <mets:dmdSec ID="DMDLOG_0003">
+      <mets:mdWrap MDTYPE="MODS">
+         <mets:xmlData>
+            <mods:mods>
+               <mods:titleInfo>
+                  <mods:title>Alice Horácková: Geteiltes Haus, (übersetzt von Sophia Marzolff, Diogenes)</mods:title>
+               </mods:titleInfo>
+            </mods:mods>
+         </mets:xmlData>
+      </mets:mdWrap>
+   </mets:dmdSec>
+   <mets:dmdSec ID="DMDLOG_0004">
+      <mets:mdWrap MDTYPE="MODS">
+         <mets:xmlData>
+            <mods:mods>
+               <mods:titleInfo>
+                  <mods:title>Dora Kaprálová: Die Mariborhypnose (übersetzt von Nataša von Kopp, Mikrotext)</mods:title>
+               </mods:titleInfo>
+            </mods:mods>
+         </mets:xmlData>
+      </mets:mdWrap>
+   </mets:dmdSec>
+   <mets:dmdSec ID="DMDLOG_0005">
+      <mets:mdWrap MDTYPE="MODS">
+         <mets:xmlData>
+            <mods:mods>
+               <mods:titleInfo>
+                  <mods:title>Jarka Kubsova, Im Licht des neuen Tages (S. Fischer)</mods:title>
+               </mods:titleInfo>
+            </mods:mods>
+         </mets:xmlData>
+      </mets:mdWrap>
+   </mets:dmdSec>
+   <mets:dmdSec ID="DMDLOG_0006">
+      <mets:mdWrap MDTYPE="MODS">
+         <mets:xmlData>
+            <mods:mods>
+               <mods:titleInfo>
+                  <mods:title>Štěpánka Jislová: Heartcore (übersetzt von Julia Miesenböck, Voland &amp; Quist)</mods:title>
+               </mods:titleInfo>
+            </mods:mods>
+         </mets:xmlData>
+      </mets:mdWrap>
+   </mets:dmdSec>
+   <mets:dmdSec ID="DMDLOG_0007">
+      <mets:mdWrap MDTYPE="MODS">
+         <mets:xmlData>
+            <mods:mods>
+               <mods:titleInfo>
+                  <mods:title>Anna Beata Háblová: Die Schicht (übersetzt von Julia Miesenböck, Geparden Verlag)</mods:title>
+               </mods:titleInfo>
+            </mods:mods>
+         </mets:xmlData>
+      </mets:mdWrap>
+   </mets:dmdSec>
+   <mets:dmdSec ID="DMDLOG_0008">
+      <mets:mdWrap MDTYPE="MODS">
+         <mets:xmlData>
+            <mods:mods>
+               <mods:titleInfo>
+                  <mods:title>Petr Šesták: Ausgebrannt (Übersetzt von Christina Frankenberg, Parasitenpresse)</mods:title>
+               </mods:titleInfo>
+            </mods:mods>
+         </mets:xmlData>
+      </mets:mdWrap>
+   </mets:dmdSec>
+   <mets:amdSec ID="AMD">
+      <mets:techMD ID="AMD_0001">
+         <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml">
+            <mets:xmlData>
+               <premis:object xsi:type="premis:file" version="3.0">
+                  <premis:objectIdentifier>
+                     <premis:objectIdentifierType>local</premis:objectIdentifierType>
+                     <premis:objectIdentifierValue>8a67f8ac781fa02f499b4e0b5a687ce2.mp3</premis:objectIdentifierValue>
+                  </premis:objectIdentifier>
+                  <premis:significantProperties>
+                     <premis:significantPropertiesType>Duration</premis:significantPropertiesType>
+                     <premis:significantPropertiesValue>3841.828571</premis:significantPropertiesValue>
+                  </premis:significantProperties>
+                  <premis:significantProperties>
+                     <premis:significantPropertiesType>Bitrate</premis:significantPropertiesType>
+                     <premis:significantPropertiesValue>112</premis:significantPropertiesValue>
+                  </premis:significantProperties>
+                  <premis:objectCharacteristics>
+                     <premis:fixity>
+                        <premis:messageDigestAlgorithm>SHA-1</premis:messageDigestAlgorithm>
+                        <premis:messageDigest>aa512e330309389f3fa5ea7db109d4cff82d7485</premis:messageDigest>
+                     </premis:fixity>
+                     <premis:size>57726394</premis:size>
+                  </premis:objectCharacteristics>
+               </premis:object>
+            </mets:xmlData>
+         </mets:mdWrap>
+      </mets:techMD>
+      <mets:rightsMD ID="RIGHTS">
+         <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml" OTHERMDTYPE="DVRIGHTS">
+            <mets:xmlData>
+               <dv:rights>
+                  <dv:owner>Example Library</dv:owner>
+                  <dv:ownerLogo>http://www.example.net/mylogo.png</dv:ownerLogo>
+                  <dv:ownerSiteURL>http://www.example.net</dv:ownerSiteURL>
+                  <dv:ownerContact>mailto:digitisation@example.net</dv:ownerContact>
+                  <dv:sponsorSiteURL>info@intranda.com</dv:sponsorSiteURL>
+               </dv:rights>
+            </mets:xmlData>
+         </mets:mdWrap>
+      </mets:rightsMD>
+      <mets:digiprovMD ID="DIGIPROV">
+         <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml" OTHERMDTYPE="DVLINKS">
+            <mets:xmlData>
+               <dv:links>
+                  <dv:reference>http://catalog.example.net/A?function=search&amp;request=8a67f8ac781fa02f499b4e0b5a687ce2</dv:reference>
+                  <dv:presentation>http://presentation.example.net/ppnresolver?id=8a67f8ac781fa02f499b4e0b5a687ce2</dv:presentation>
+               </dv:links>
+            </mets:xmlData>
+         </mets:mdWrap>
+      </mets:digiprovMD>
+   </mets:amdSec>
+   <mets:fileSec>
+      <mets:fileGrp USE="PRESENTATION">
+         <mets:file ID="FILE_0001_PRESENTATION" MIMETYPE="audio/mpeg">
+            <mets:FLocat LOCTYPE="URL" xlink:href="file:///opt/digiverso/viewer/media/8a67f8ac781fa02f499b4e0b5a687ce2/8a67f8ac781fa02f499b4e0b5a687ce2.mp3"/>
+         </mets:file>
+      </mets:fileGrp>
+      <mets:fileGrp USE="TEASER">
+         <mets:file ID="FILE_0002_TEASER" MIMETYPE="image/png">
+            <mets:FLocat LOCTYPE="URL" xlink:href="file:///opt/digiverso/viewer/media/8a67f8ac781fa02f499b4e0b5a687ce2/8a67f8ac781fa02f499b4e0b5a687ce2.png"/>
+         </mets:file>
+      </mets:fileGrp>
+      <mets:fileGrp USE="PODCAST-TEASER">
+         <mets:file ID="FILE_0003_PODCAST-TEASER" MIMETYPE="image/png">
+            <mets:FLocat LOCTYPE="URL" xlink:href="file:///opt/digiverso/viewer/media/8a67f8ac781fa02f499b4e0b5a687ce2/705d3a8d-ac47-58ac-8933-ad7ecdea8203.png"/>
+         </mets:file>
+      </mets:fileGrp>
+      <mets:fileGrp USE="VTT">
+         <mets:file ID="FILE_0004_VTT" MIMETYPE="text/vtt">
+            <mets:FLocat LOCTYPE="URL" xlink:href="file:///opt/digiverso/viewer/vtt/8a67f8ac781fa02f499b4e0b5a687ce2/8a67f8ac781fa02f499b4e0b5a687ce2.vtt"/>
+         </mets:file>
+      </mets:fileGrp>
+      <mets:fileGrp USE="TRANSCRIPT">
+         <mets:file ID="FILE_0005_TRANSCRIPT" MIMETYPE="application/json">
+            <mets:FLocat LOCTYPE="URL" xlink:href="file:///opt/digiverso/viewer/transcript/8a67f8ac781fa02f499b4e0b5a687ce2/8a67f8ac781fa02f499b4e0b5a687ce2.json"/>
+         </mets:file>
+      </mets:fileGrp>
+   </mets:fileSec>
+   <mets:structMap TYPE="LOGICAL">
+      <mets:div ADMID="AMD" DMDID="DMDLOG_0000" ID="LOG_0000" LABEL="blauschwarzberlin. Der Literaturpodcast Folge #86 September 2026" TYPE="Podcastfolge">
+         <mets:div DMDID="DMDLOG_0001" ID="LOG_0001" LABEL="Intro" TYPE="chapter"/>
+         <mets:div DMDID="DMDLOG_0002" ID="LOG_0002" LABEL="Marie Iljašenko: Menschen hören überhaupt nur sehr wenig (übersetzt von Julia Miesenböck, Anthea Verlag)" TYPE="chapter"/>
+         <mets:div DMDID="DMDLOG_0003" ID="LOG_0003" LABEL="Alice Horácková: Geteiltes Haus, (übersetzt von Sophia Marzolff, Diogenes)" TYPE="chapter"/>
+         <mets:div DMDID="DMDLOG_0004" ID="LOG_0004" LABEL="Dora Kaprálová: Die Mariborhypnose (übersetzt von Nataša von Kopp, Mikrotext)" TYPE="chapter"/>
+         <mets:div DMDID="DMDLOG_0005" ID="LOG_0005" LABEL="Jarka Kubsova, Im Licht des neuen Tages (S. Fischer)" TYPE="chapter"/>
+         <mets:div DMDID="DMDLOG_0006" ID="LOG_0006" LABEL="Štěpánka Jislová: Heartcore (übersetzt von Julia Miesenböck, Voland &amp; Quist)" TYPE="chapter"/>
+         <mets:div DMDID="DMDLOG_0007" ID="LOG_0007" LABEL="Anna Beata Háblová: Die Schicht (übersetzt von Julia Miesenböck, Geparden Verlag)" TYPE="chapter"/>
+         <mets:div DMDID="DMDLOG_0008" ID="LOG_0008" LABEL="Petr Šesták: Ausgebrannt (Übersetzt von Christina Frankenberg, Parasitenpresse)" TYPE="chapter"/>
+      </mets:div>
+   </mets:structMap>
+   <mets:structMap TYPE="PHYSICAL">
+      <mets:div ID="PHYS_0000" TYPE="physSequence">
+         <mets:div ADMID="AMD_0001" ID="PHYS_0001" ORDER="1" ORDERLABEL="01:04:01" TYPE="audio">
+            <mets:fptr FILEID="FILE_0001_PRESENTATION">
+               <mets:seq>
+                  <mets:area BEGIN="00:00:00" BETYPE="TIME" END="00:04:11" FILEID="FILE_0001_PRESENTATION" ID="PHYS_0002"/>
+                  <mets:area BEGIN="00:04:11" BETYPE="TIME" END="00:07:55" FILEID="FILE_0001_PRESENTATION" ID="PHYS_0003"/>
+                  <mets:area BEGIN="00:07:55" BETYPE="TIME" END="00:21:28" FILEID="FILE_0001_PRESENTATION" ID="PHYS_0004"/>
+                  <mets:area BEGIN="00:21:28" BETYPE="TIME" END="00:30:42" FILEID="FILE_0001_PRESENTATION" ID="PHYS_0005"/>
+                  <mets:area BEGIN="00:30:42" BETYPE="TIME" END="00:39:59" FILEID="FILE_0001_PRESENTATION" ID="PHYS_0006"/>
+                  <mets:area BEGIN="00:39:59" BETYPE="TIME" END="00:51:57" FILEID="FILE_0001_PRESENTATION" ID="PHYS_0007"/>
+                  <mets:area BEGIN="00:51:57" BETYPE="TIME" END="00:58:15" FILEID="FILE_0001_PRESENTATION" ID="PHYS_0008"/>
+                  <mets:area BEGIN="00:58:15" BETYPE="TIME" END="01:04:01" FILEID="FILE_0001_PRESENTATION" ID="PHYS_0009"/>
+               </mets:seq>
+            </mets:fptr>
+            <mets:fptr FILEID="FILE_0002_TEASER"/>
+            <mets:fptr FILEID="FILE_0003_PODCAST-TEASER"/>
+            <mets:fptr FILEID="FILE_0004_VTT"/>
+            <mets:fptr FILEID="FILE_0005_TRANSCRIPT"/>
+         </mets:div>
+      </mets:div>
+   </mets:structMap>
+   <mets:structLink>
+      <mets:smLink xlink:to="PHYS_0001" xlink:from="LOG_0000"/>
+      <mets:smLink xlink:to="PHYS_0002" xlink:from="LOG_0001"/>
+      <mets:smLink xlink:to="PHYS_0003" xlink:from="LOG_0002"/>
+      <mets:smLink xlink:to="PHYS_0004" xlink:from="LOG_0003"/>
+      <mets:smLink xlink:to="PHYS_0005" xlink:from="LOG_0004"/>
+      <mets:smLink xlink:to="PHYS_0006" xlink:from="LOG_0005"/>
+      <mets:smLink xlink:to="PHYS_0007" xlink:from="LOG_0006"/>
+      <mets:smLink xlink:to="PHYS_0008" xlink:from="LOG_0007"/>
+      <mets:smLink xlink:to="PHYS_0009" xlink:from="LOG_0008"/>
+   </mets:structLink>
+</mets:mets>

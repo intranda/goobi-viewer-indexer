@@ -1016,6 +1016,40 @@ class MetsIndexerTest extends AbstractSolrEnabledTest {
                 .size());
     }
 
+    /**
+     * @see MetsIndexer#index(Path,Map,ISolrWriteStrategy,int,boolean)
+     * @verifies add time marks of mapped time areas to docstructs
+     */
+    @Test
+    void index_shouldAddTimeMarksOfMappedTimeAreasToDocstructs() throws Exception {
+        Map<String, Path> dataFolders = new HashMap<>();
+        Path file = Paths.get("src/test/resources/METS/8a67f8ac781fa02f499b4e0b5a687ce2.xml");
+        IndexingResult result = new MetsIndexer(hotfolder).index(file, dataFolders, null, 1, false);
+        Assertions.assertNull(result.getError());
+
+        String query = "+" + SolrConstants.PI_TOPSTRUCT + ":8a67f8ac781fa02f499b4e0b5a687ce2 +" + SolrConstants.DOCTYPE + ":"
+                + DocType.DOCSTRCT.name();
+        SolrDocumentList docs = SolrIndexerDaemon.getInstance().getSearchIndex().search(query, null);
+        assertEquals(9, docs.size());
+        int chapters = 0;
+        for (SolrDocument doc : docs) {
+            String logId = (String) doc.getFieldValue(SolrConstants.LOGID);
+            if ("LOG_0000".equals(logId)) {
+                Assertions.assertNull(doc.getFieldValue(Indexer.FIELD_TIME_START));
+                Assertions.assertNull(doc.getFieldValue(Indexer.FIELD_TIME_END));
+            } else {
+                Assertions.assertNotNull(doc.getFieldValue(Indexer.FIELD_TIME_START), logId);
+                Assertions.assertNotNull(doc.getFieldValue(Indexer.FIELD_TIME_END), logId);
+                chapters++;
+            }
+            if ("LOG_0002".equals(logId)) {
+                assertEquals("00:04:11", SolrSearchIndex.getSingleFieldStringValue(doc, Indexer.FIELD_TIME_START));
+                assertEquals("00:07:55", SolrSearchIndex.getSingleFieldStringValue(doc, Indexer.FIELD_TIME_END));
+            }
+        }
+        assertEquals(8, chapters);
+    }
+
     @Test
     void index_shouldWriteThumbnailCorrectly() throws Exception {
         // WRITE THUMBNAIL FROM use="banner"

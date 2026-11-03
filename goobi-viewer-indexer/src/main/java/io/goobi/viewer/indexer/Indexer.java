@@ -142,6 +142,10 @@ public abstract class Indexer {
     protected static final String FIELD_PHYSID_PARENT = "PHYSID_PARENT";
     protected static final String FIELD_SHAPE = "MD_SHAPE";
     protected static final String FIELD_TEXT = "MD_TEXT";
+    /** Start time of a time-based mets:area (e.g. a chapter of an audio file), as given in its BEGIN attribute. */
+    protected static final String FIELD_TIME_START = "MD_TIME_START";
+    /** End time of a time-based mets:area (e.g. a chapter of an audio file), as given in its END attribute. */
+    protected static final String FIELD_TIME_END = "MD_TIME_END";
     protected static final String LOG_ADDED_FULLTEXT_FROM_REGULAR_ALTO = "Added FULLTEXT from regular ALTO for page {}";
 
     static final String FOLDER_SUFFIX_ALTOCROWD = "_altocrowd";
