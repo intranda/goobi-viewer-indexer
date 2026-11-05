@@ -57,6 +57,7 @@ import io.goobi.viewer.indexer.helper.JDomXP;
 import io.goobi.viewer.indexer.helper.JDomXP.FileFormat;
 import io.goobi.viewer.indexer.helper.SolrSearchIndex;
 import io.goobi.viewer.indexer.helper.Utils;
+import io.goobi.viewer.indexer.model.IndexObject;
 import io.goobi.viewer.indexer.model.IndexingResult;
 import io.goobi.viewer.indexer.model.PhysicalElement;
 import io.goobi.viewer.indexer.model.SolrConstants;
@@ -74,6 +75,7 @@ class MetsIndexerTest extends AbstractSolrEnabledTest {
 
     private static final String PI = IndexerTest.PI_KLEIUNIV;
     private static final String PI2 = "H030001";
+    private static final String PODCAST_EPISODE_FILE = "src/test/resources/METS/podcast_episode.xml";
 
     private Path metsFile;
     private Path metsFile2;
@@ -1023,12 +1025,11 @@ class MetsIndexerTest extends AbstractSolrEnabledTest {
     @Test
     void index_shouldAddTimeMarksOfMappedTimeAreasToDocstructs() throws Exception {
         Map<String, Path> dataFolders = new HashMap<>();
-        Path file = Paths.get("src/test/resources/METS/8a67f8ac781fa02f499b4e0b5a687ce2.xml");
+        Path file = Paths.get(PODCAST_EPISODE_FILE);
         IndexingResult result = new MetsIndexer(hotfolder).index(file, dataFolders, null, 1, false);
         Assertions.assertNull(result.getError());
 
-        String query = "+" + SolrConstants.PI_TOPSTRUCT + ":8a67f8ac781fa02f499b4e0b5a687ce2 +" + SolrConstants.DOCTYPE + ":"
-                + DocType.DOCSTRCT.name();
+        String query = "+" + SolrConstants.PI_TOPSTRUCT + ":podcast_episode_test +" + SolrConstants.DOCTYPE + ":" + DocType.DOCSTRCT.name();
         SolrDocumentList docs = SolrIndexerDaemon.getInstance().getSearchIndex().search(query, null);
         assertEquals(9, docs.size());
         int chapters = 0;
@@ -1048,6 +1049,49 @@ class MetsIndexerTest extends AbstractSolrEnabledTest {
             }
         }
         assertEquals(8, chapters);
+    }
+
+    /**
+     * @see MetsIndexer#addGroupThumbnailsFromFileGroups(IndexObject,JDomXP)
+     * @verifies add thumbnail from group teaser file group
+     */
+    @Test
+    void addGroupThumbnailsFromFileGroups_shouldAddThumbnailFromGroupTeaserFileGroup() throws Exception {
+        IndexObject indexObj = new IndexObject("1", "podcast_episode_test");
+        indexObj.getGroupIds().put(SolrConstants.PREFIX_GROUPID + "PODCAST", "podcast_test");
+
+        MetsIndexer.addGroupThumbnailsFromFileGroups(indexObj, new JDomXP(new File(PODCAST_EPISODE_FILE)));
+        assertEquals(1, indexObj.getLuceneFieldsWithName("THUMBNAIL_PODCAST").size());
+        assertEquals("podcast_episode_test/podcast_test.png", indexObj.getLuceneFieldWithName("THUMBNAIL_PODCAST").getValue());
+    }
+
+    /**
+     * @see MetsIndexer#addGroupThumbnailsFromFileGroups(IndexObject,JDomXP)
+     * @verifies replace configured group thumbnail
+     */
+    @Test
+    void addGroupThumbnailsFromFileGroups_shouldReplaceConfiguredGroupThumbnail() throws Exception {
+        IndexObject indexObj = new IndexObject("1", "podcast_episode_test");
+        indexObj.getGroupIds().put(SolrConstants.PREFIX_GROUPID + "PODCAST", "podcast_test");
+        indexObj.addToLucene("THUMBNAIL_PODCAST", "https://example.com/podcast.jpg");
+
+        MetsIndexer.addGroupThumbnailsFromFileGroups(indexObj, new JDomXP(new File(PODCAST_EPISODE_FILE)));
+        assertEquals(1, indexObj.getLuceneFieldsWithName("THUMBNAIL_PODCAST").size());
+        assertEquals("podcast_episode_test/podcast_test.png", indexObj.getLuceneFieldWithName("THUMBNAIL_PODCAST").getValue());
+    }
+
+    /**
+     * @see MetsIndexer#addGroupThumbnailsFromFileGroups(IndexObject,JDomXP)
+     * @verifies not add thumbnail if file group missing
+     */
+    @Test
+    void addGroupThumbnailsFromFileGroups_shouldNotAddThumbnailIfFileGroupMissing() throws Exception {
+        IndexObject indexObj = new IndexObject("1", "podcast_episode_test");
+        indexObj.getGroupIds().put(SolrConstants.PREFIX_GROUPID + "SERIES", "series_test");
+
+        MetsIndexer.addGroupThumbnailsFromFileGroups(indexObj, new JDomXP(new File(PODCAST_EPISODE_FILE)));
+        Assertions.assertNull(indexObj.getLuceneFieldWithName("THUMBNAIL_SERIES"));
+        Assertions.assertNull(indexObj.getLuceneFieldWithName("THUMBNAIL_PODCAST"));
     }
 
     @Test

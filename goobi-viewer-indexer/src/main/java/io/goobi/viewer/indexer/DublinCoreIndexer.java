@@ -373,6 +373,7 @@ public class DublinCoreIndexer extends Indexer {
 
             logger.debug("Writing document to index...");
             useWriteStrategy.writeDocs(SolrIndexerDaemon.getInstance().getConfiguration().isAggregateRecords());
+            ret.setDocStructType(indexObj.getType()).setNumPages(recordNumPages).setNumSourcePages(recordNumSourcePages);
             logger.debug("Finished writing data for '{}' to Solr.", pi);
         } catch (IOException | IndexerException | FatalIndexerException | JDOMException | SolrServerException | SolrException e) {
             logger.error("Indexing of '{}' could not be finished due to an error.", dcFile.getFileName());

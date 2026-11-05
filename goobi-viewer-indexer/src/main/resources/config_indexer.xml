@@ -772,17 +772,6 @@
             </list>
         </MD_TITLE_PODCAST>
 
-        <!-- Podcast image; only used for the GROUP document (as THUMBNAIL), the indexer removes it from the record document -->
-        <THUMBNAIL_PODCAST>
-            <list>
-                <item>
-                    <xpath>mets:xmlData/mods:mods/mods:relatedItem[@type="host" and @otherType="podcast"]/mods:location/mods:url[@access="preview"]</xpath>
-                    <addToDefault>false</addToDefault>
-                    <addUntokenizedVersion>false</addUntokenizedVersion>
-                </item>
-            </list>
-        </THUMBNAIL_PODCAST>
-
 		<!-- This field is important, see chapter 2.11 of the manual -->
 		<MD_TITLE>
 			<list>

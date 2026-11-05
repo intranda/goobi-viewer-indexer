@@ -600,6 +600,7 @@ public class MetsIndexer extends Indexer {
             }
 
             // Create group documents if this record is part of a group and no doc exists for that group yet
+            addGroupThumbnailsFromFileGroups(indexObj, xp);
             addGroupDocs(indexObj, writeStrategy);
 
             // If this is a NEW volume, its anchor gained a volume: flag the anchor for deferred, coalesced
@@ -798,6 +799,38 @@ public class MetsIndexer extends Indexer {
             fileName = FilenameUtils.getName(href);
         }
         return new String[] { fileName, mimetype };
+    }
+
+    /**
+     * Adds a <code>THUMBNAIL_&lt;GROUPSUFFIX&gt;</code> field for each group of the given record whose image is contained in the dedicated file
+     * group <code>&lt;GROUPSUFFIX&gt;-TEASER</code> (e.g. "PODCAST-TEASER" for <code>GROUPID_PODCAST</code>). Since group documents have no
+     * media folder of their own, a local file is referenced as <code>&lt;record PI&gt;/&lt;file name&gt;</code>, i.e. in the media folder of
+     * this record. Any existing value of that field (e.g. a configured image URL) is replaced. {@link #addGroupDocs(IndexObject, ISolrWriteStrategy)}
+     * then moves the field to the group document as THUMBNAIL.
+     *
+     * @param indexObj Top level index object of the record
+     * @param xp
+     * @should add thumbnail from group teaser file group
+     * @should replace configured group thumbnail
+     * @should not add thumbnail if file group missing
+     */
+    static void addGroupThumbnailsFromFileGroups(IndexObject indexObj, JDomXP xp) {
+        if (indexObj == null || xp == null || StringUtils.isEmpty(indexObj.getPi())) {
+            return;
+        }
+
+        for (String groupIdField : indexObj.getGroupIds().keySet()) {
+            String groupSuffix = groupIdField.replace(SolrConstants.PREFIX_GROUPID, "");
+            String[] thumb = getThumbnailFromDedicatedFileGroup(xp, groupSuffix + "-TEASER");
+            if (thumb == null) {
+                continue;
+            }
+            String thumbnailField = SolrConstants.THUMBNAIL + "_" + groupSuffix;
+            String value = thumb[0].startsWith("https://") || thumb[0].startsWith("http://") ? thumb[0] : indexObj.getPi() + "/" + thumb[0];
+            indexObj.getLuceneFields().removeIf(field -> thumbnailField.equals(field.getField()));
+            indexObj.addToLucene(thumbnailField, value);
+            logger.debug("Using image from file group '{}-TEASER' as group thumbnail: {}", groupSuffix, value);
+        }
     }
 
     /**

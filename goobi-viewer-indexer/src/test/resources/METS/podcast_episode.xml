@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic podcast episode for tests (structure modelled on real podcast METS files, all content invented) -->
+<mets:mets xsi:schemaLocation="http://www.loc.gov/mods/v3 http://www.loc.gov/standards/mods/v3/mods-3-7.xsd http://www.loc.gov/METS/ http://www.loc.gov/standards/mets/mets.xsd" xmlns:mets="http://www.loc.gov/METS/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:mods="http://www.loc.gov/mods/v3" xmlns:dv="http://dfg-viewer.de/" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <mets:metsHdr CREATEDATE="2026-01-01T00:00:00Z">
+      <mets:agent OTHERTYPE="SOFTWARE" ROLE="CREATOR" TYPE="OTHER">
+         <mets:name>Test</mets:name>
+      </mets:agent>
+   </mets:metsHdr>
+   <mets:dmdSec ID="DMDLOG_0000">
+      <mets:mdWrap MDTYPE="MODS">
+         <mets:xmlData>
+            <mods:mods>
+               <mods:titleInfo>
+                  <mods:title>Test Podcast Episode 1</mods:title>
+               </mods:titleInfo>
+               <mods:typeOfResource>sound recording</mods:typeOfResource>
+               <mods:physicalDescription>
+                  <mods:digitalOrigin>born digital</mods:digitalOrigin>
+                  <mods:extent unit="duration">01:04:01</mods:extent>
+               </mods:physicalDescription>
+               <mods:recordInfo>
+                  <mods:recordIdentifier source="test">podcast_episode_test</mods:recordIdentifier>
+               </mods:recordInfo>
+               <mods:part order="202601011" type="host">
+                  <mods:detail type="volume">
+                     <mods:number>1</mods:number>
+                  </mods:detail>
+               </mods:part>
+               <mods:relatedItem otherType="podcast" type="host">
+                  <mods:titleInfo>
+                     <mods:title>Test Podcast</mods:title>
+                  </mods:titleInfo>
+                  <mods:recordInfo>
+                     <mods:recordIdentifier source="rss-id">podcast_test</mods:recordIdentifier>
+                  </mods:recordInfo>
+               </mods:relatedItem>
+               <mods:originInfo eventType="publication">
+                  <mods:dateIssued encoding="iso8601">2026-01-01</mods:dateIssued>
+               </mods:originInfo>
+            </mods:mods>
+         </mets:xmlData>
+      </mets:mdWrap>
+   </mets:dmdSec>
+   <mets:dmdSec ID="DMDLOG_0001">
+      <mets:mdWrap MDTYPE="MODS">
+         <mets:xmlData>
+            <mods:mods>
+               <mods:titleInfo>
+                  <mods:title>Chapter 1</mods:title>
+               </mods:titleInfo>
+            </mods:mods>
+         </mets:xmlData>
+      </mets:mdWrap>
+   </mets:dmdSec>
+   <mets:dmdSec ID="DMDLOG_0002">
+      <mets:mdWrap MDTYPE="MODS">
+         <mets:xmlData>
+            <mods:mods>
+               <mods:titleInfo>
+                  <mods:title>Chapter 2</mods:title>
+               </mods:titleInfo>
+            </mods:mods>
+         </mets:xmlData>
+      </mets:mdWrap>
+   </mets:dmdSec>
+   <mets:dmdSec ID="DMDLOG_0003">
+      <mets:mdWrap MDTYPE="MODS">
+         <mets:xmlData>
+            <mods:mods>
+               <mods:titleInfo>
+                  <mods:title>Chapter 3</mods:title>
+               </mods:titleInfo>
+            </mods:mods>
+         </mets:xmlData>
+      </mets:mdWrap>
+   </mets:dmdSec>
+   <mets:dmdSec ID="DMDLOG_0004">
+      <mets:mdWrap MDTYPE="MODS">
+         <mets:xmlData>
+            <mods:mods>
+               <mods:titleInfo>
+                  <mods:title>Chapter 4</mods:title>
+               </mods:titleInfo>
+            </mods:mods>
+         </mets:xmlData>
+      </mets:mdWrap>
+   </mets:dmdSec>
+   <mets:dmdSec ID="DMDLOG_0005">
+      <mets:mdWrap MDTYPE="MODS">
+         <mets:xmlData>
+            <mods:mods>
+               <mods:titleInfo>
+                  <mods:title>Chapter 5</mods:title>
+               </mods:titleInfo>
+            </mods:mods>
+         </mets:xmlData>
+      </mets:mdWrap>
+   </mets:dmdSec>
+   <mets:dmdSec ID="DMDLOG_0006">
+      <mets:mdWrap MDTYPE="MODS">
+         <mets:xmlData>
+            <mods:mods>
+               <mods:titleInfo>
+                  <mods:title>Chapter 6</mods:title>
+               </mods:titleInfo>
+            </mods:mods>
+         </mets:xmlData>
+      </mets:mdWrap>
+   </mets:dmdSec>
+   <mets:dmdSec ID="DMDLOG_0007">
+      <mets:mdWrap MDTYPE="MODS">
+         <mets:xmlData>
+            <mods:mods>
+               <mods:titleInfo>
+                  <mods:title>Chapter 7</mods:title>
+               </mods:titleInfo>
+            </mods:mods>
+         </mets:xmlData>
+      </mets:mdWrap>
+   </mets:dmdSec>
+   <mets:dmdSec ID="DMDLOG_0008">
+      <mets:mdWrap MDTYPE="MODS">
+         <mets:xmlData>
+            <mods:mods>
+               <mods:titleInfo>
+                  <mods:title>Chapter 8</mods:title>
+               </mods:titleInfo>
+            </mods:mods>
+         </mets:xmlData>
+      </mets:mdWrap>
+   </mets:dmdSec>
+   <mets:amdSec ID="AMD">
+      <mets:rightsMD ID="RIGHTS">
+         <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml" OTHERMDTYPE="DVRIGHTS">
+            <mets:xmlData>
+               <dv:rights>
+                  <dv:owner>Example Library</dv:owner>
+                  <dv:ownerLogo>http://www.example.net/mylogo.png</dv:ownerLogo>
+                  <dv:ownerSiteURL>http://www.example.net</dv:ownerSiteURL>
+                  <dv:ownerContact>mailto:digitisation@example.net</dv:ownerContact>
+               </dv:rights>
+            </mets:xmlData>
+         </mets:mdWrap>
+      </mets:rightsMD>
+      <mets:digiprovMD ID="DIGIPROV">
+         <mets:mdWrap MDTYPE="OTHER" MIMETYPE="text/xml" OTHERMDTYPE="DVLINKS">
+            <mets:xmlData>
+               <dv:links>
+                  <dv:presentation>http://presentation.example.net/ppnresolver?id=podcast_episode_test</dv:presentation>
+               </dv:links>
+            </mets:xmlData>
+         </mets:mdWrap>
+      </mets:digiprovMD>
+   </mets:amdSec>
+   <mets:fileSec>
+      <mets:fileGrp USE="PRESENTATION">
+         <mets:file ID="FILE_0001_PRESENTATION" MIMETYPE="audio/mpeg">
+            <mets:FLocat LOCTYPE="URL" xlink:href="file:///opt/digiverso/viewer/media/podcast_episode_test/podcast_episode_test.mp3"/>
+         </mets:file>
+      </mets:fileGrp>
+      <mets:fileGrp USE="TEASER">
+         <mets:file ID="FILE_0002_TEASER" MIMETYPE="image/png">
+            <mets:FLocat LOCTYPE="URL" xlink:href="file:///opt/digiverso/viewer/media/podcast_episode_test/podcast_episode_test.png"/>
+         </mets:file>
+      </mets:fileGrp>
+      <mets:fileGrp USE="PODCAST-TEASER">
+         <mets:file ID="FILE_0003_PODCAST-TEASER" MIMETYPE="image/png">
+            <mets:FLocat LOCTYPE="URL" xlink:href="file:///opt/digiverso/viewer/media/podcast_episode_test/podcast_test.png"/>
+         </mets:file>
+      </mets:fileGrp>
+      <mets:fileGrp USE="VTT">
+         <mets:file ID="FILE_0004_VTT" MIMETYPE="text/vtt">
+            <mets:FLocat LOCTYPE="URL" xlink:href="file:///opt/digiverso/viewer/vtt/podcast_episode_test/podcast_episode_test.vtt"/>
+         </mets:file>
+      </mets:fileGrp>
+      <mets:fileGrp USE="TRANSCRIPT">
+         <mets:file ID="FILE_0005_TRANSCRIPT" MIMETYPE="application/json">
+            <mets:FLocat LOCTYPE="URL" xlink:href="file:///opt/digiverso/viewer/transcript/podcast_episode_test/podcast_episode_test.json"/>
+         </mets:file>
+      </mets:fileGrp>
+   </mets:fileSec>
+   <mets:structMap TYPE="LOGICAL">
+      <mets:div ADMID="AMD" DMDID="DMDLOG_0000" ID="LOG_0000" LABEL="Test Podcast Episode 1" TYPE="Podcastfolge">
+         <mets:div DMDID="DMDLOG_0001" ID="LOG_0001" LABEL="Chapter 1" TYPE="chapter"/>
+         <mets:div DMDID="DMDLOG_0002" ID="LOG_0002" LABEL="Chapter 2" TYPE="chapter"/>
+         <mets:div DMDID="DMDLOG_0003" ID="LOG_0003" LABEL="Chapter 3" TYPE="chapter"/>
+         <mets:div DMDID="DMDLOG_0004" ID="LOG_0004" LABEL="Chapter 4" TYPE="chapter"/>
+         <mets:div DMDID="DMDLOG_0005" ID="LOG_0005" LABEL="Chapter 5" TYPE="chapter"/>
+         <mets:div DMDID="DMDLOG_0006" ID="LOG_0006" LABEL="Chapter 6" TYPE="chapter"/>
+         <mets:div DMDID="DMDLOG_0007" ID="LOG_0007" LABEL="Chapter 7" TYPE="chapter"/>
+         <mets:div DMDID="DMDLOG_0008" ID="LOG_0008" LABEL="Chapter 8" TYPE="chapter"/>
+      </mets:div>
+   </mets:structMap>
+   <mets:structMap TYPE="PHYSICAL">
+      <mets:div ID="PHYS_0000" TYPE="physSequence">
+         <mets:div ID="PHYS_0001" ORDER="1" ORDERLABEL="01:04:01" TYPE="audio">
+            <mets:fptr FILEID="FILE_0001_PRESENTATION">
+               <mets:seq>
+                  <mets:area BEGIN="00:00:00" BETYPE="TIME" END="00:04:11" FILEID="FILE_0001_PRESENTATION" ID="PHYS_0002"/>
+                  <mets:area BEGIN="00:04:11" BETYPE="TIME" END="00:07:55" FILEID="FILE_0001_PRESENTATION" ID="PHYS_0003"/>
+                  <mets:area BEGIN="00:07:55" BETYPE="TIME" END="00:21:28" FILEID="FILE_0001_PRESENTATION" ID="PHYS_0004"/>
+                  <mets:area BEGIN="00:21:28" BETYPE="TIME" END="00:30:42" FILEID="FILE_0001_PRESENTATION" ID="PHYS_0005"/>
+                  <mets:area BEGIN="00:30:42" BETYPE="TIME" END="00:39:59" FILEID="FILE_0001_PRESENTATION" ID="PHYS_0006"/>
+                  <mets:area BEGIN="00:39:59" BETYPE="TIME" END="00:51:57" FILEID="FILE_0001_PRESENTATION" ID="PHYS_0007"/>
+                  <mets:area BEGIN="00:51:57" BETYPE="TIME" END="00:58:15" FILEID="FILE_0001_PRESENTATION" ID="PHYS_0008"/>
+                  <mets:area BEGIN="00:58:15" BETYPE="TIME" END="01:04:01" FILEID="FILE_0001_PRESENTATION" ID="PHYS_0009"/>
+               </mets:seq>
+            </mets:fptr>
+            <mets:fptr FILEID="FILE_0002_TEASER"/>
+            <mets:fptr FILEID="FILE_0003_PODCAST-TEASER"/>
+            <mets:fptr FILEID="FILE_0004_VTT"/>
+            <mets:fptr FILEID="FILE_0005_TRANSCRIPT"/>
+         </mets:div>
+      </mets:div>
+   </mets:structMap>
+   <mets:structLink>
+      <mets:smLink xlink:to="PHYS_0001" xlink:from="LOG_0000"/>
+      <mets:smLink xlink:to="PHYS_0002" xlink:from="LOG_0001"/>
+      <mets:smLink xlink:to="PHYS_0003" xlink:from="LOG_0002"/>
+      <mets:smLink xlink:to="PHYS_0004" xlink:from="LOG_0003"/>
+      <mets:smLink xlink:to="PHYS_0005" xlink:from="LOG_0004"/>
+      <mets:smLink xlink:to="PHYS_0006" xlink:from="LOG_0005"/>
+      <mets:smLink xlink:to="PHYS_0007" xlink:from="LOG_0006"/>
+      <mets:smLink xlink:to="PHYS_0008" xlink:from="LOG_0007"/>
+      <mets:smLink xlink:to="PHYS_0009" xlink:from="LOG_0008"/>
+   </mets:structLink>
+</mets:mets>
