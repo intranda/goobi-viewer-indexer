@@ -1356,6 +1356,7 @@ public abstract class Indexer {
      * @should add thumbnail field to group doc
      * @should remove group thumbnail field from index object
      * @should mark existing group docs with different iddoc for deletion
+     * @should add all values of multi valued fields to group doc
      */
     protected void addGroupDocs(IndexObject indexObj, ISolrWriteStrategy writeStrategy) {
         logger.trace("addGroupDocs");
@@ -1367,27 +1368,30 @@ public abstract class Indexer {
             String groupIdField = entry.getKey();
             logger.info("groupIdField: {}", groupIdField);
             String groupSuffix = groupIdField.replace(SolrConstants.PREFIX_GROUPID, "");
-            Map<String, String> moreMetadata = new HashMap<>();
+            Map<String, List<String>> moreMetadata = new HashMap<>();
             String titleField = "MD_TITLE_" + groupSuffix;
             String thumbnailField = SolrConstants.THUMBNAIL + "_" + groupSuffix;
             List<LuceneField> groupOnlyFields = new ArrayList<>();
             for (LuceneField field : indexObj.getLuceneFields()) {
-                if (field.getField().endsWith(groupSuffix) && !field.getField().startsWith(SolrConstants.PREFIX_GROUPID)
+                if (field.getValue() != null && field.getField().endsWith(groupSuffix) && !field.getField().startsWith(SolrConstants.PREFIX_GROUPID)
                         && !field.getField().startsWith("GROUPORDER_")) {
-                    if (titleField.equals(field.getField())) {
-                        moreMetadata.put(SolrConstants.LABEL, field.getValue());
+                    if (titleField.equals(field.getField()) && !moreMetadata.containsKey(SolrConstants.LABEL)) {
+                        moreMetadata.put(SolrConstants.LABEL, Collections.singletonList(field.getValue()));
                     }
                     if (thumbnailField.equals(field.getField())) {
                         groupOnlyFields.add(field);
                     }
-                    // Add any MD_*_GROUPSUFFIX field to the group doc
-                    moreMetadata.put(field.getField().replace("_" + groupSuffix, ""), field.getValue());
+                    // Add all values of any MD_*_GROUPSUFFIX field to the group doc
+                    List<String> values = moreMetadata.computeIfAbsent(field.getField().replace("_" + groupSuffix, ""), k -> new ArrayList<>());
+                    if (!values.contains(field.getValue())) {
+                        values.add(field.getValue());
+                    }
                 }
             }
             // THUMBNAIL_GROUPSUFFIX is meant for the group doc only and has no matching field in the Solr schema
             indexObj.getLuceneFields().removeAll(groupOnlyFields);
             String docstructType = groupSuffix.toLowerCase();
-            moreMetadata.put(SolrConstants.DOCSTRCT, docstructType);
+            moreMetadata.put(SolrConstants.DOCSTRCT, Collections.singletonList(docstructType));
             if (indexObj.getAnchorPI() != null && indexObj.getAnchorPI().equals(entry.getValue())) {
                 // Avoid overwriting an actual anchor with a group if the identifier is identical
                 logger.info("Group ID equals Anchor PI '{}', skipping group doc...", indexObj.getAnchorPI());

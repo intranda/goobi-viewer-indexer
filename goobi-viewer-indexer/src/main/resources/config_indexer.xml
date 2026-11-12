@@ -914,6 +914,77 @@
             </list>
         </MD_TITLE_PODCAST>
 
+        <!-- Podcast metadata from the host relatedItem; all MD_*_PODCAST fields are added to the podcast group doc as MD_* -->
+        <MD_ABSTRACT_PODCAST>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:relatedItem[@type="host" and @otherType="podcast"]/mods:abstract
+                    </xpath>
+                    <addToDefault>false</addToDefault>
+                    <addUntokenizedVersion>false</addUntokenizedVersion>
+                    <replace char="10">&lt;br /&gt;</replace>
+                </item>
+            </list>
+        </MD_ABSTRACT_PODCAST>
+
+        <MD_LANGUAGE_PODCAST>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:relatedItem[@type="host" and
+                        @otherType="podcast"]/mods:language/mods:languageTerm[@type="code"][@authority="iso639-2b" or @authority="rfc3066"]
+                    </xpath>
+                    <addToDefault>false</addToDefault>
+                    <addUntokenizedVersion>false</addUntokenizedVersion>
+                </item>
+            </list>
+        </MD_LANGUAGE_PODCAST>
+
+        <MD_PUBLISHER_PODCAST>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:relatedItem[@type="host" and @otherType="podcast"]/mods:originInfo/mods:publisher
+                    </xpath>
+                    <addToDefault>false</addToDefault>
+                    <addUntokenizedVersion>false</addUntokenizedVersion>
+                </item>
+            </list>
+        </MD_PUBLISHER_PODCAST>
+
+        <MD_CREATOR_PODCAST>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:relatedItem[@type="host" and
+                        @otherType="podcast"]/mods:name[mods:role/mods:roleTerm="cre"]/mods:displayForm
+                    </xpath>
+                    <addToDefault>false</addToDefault>
+                    <addUntokenizedVersion>false</addUntokenizedVersion>
+                </item>
+            </list>
+        </MD_CREATOR_PODCAST>
+
+        <MD_SUBJECT_PODCAST>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:relatedItem[@type="host" and @otherType="podcast"]/mods:subject/mods:topic
+                    </xpath>
+                    <addToDefault>false</addToDefault>
+                    <addUntokenizedVersion>false</addUntokenizedVersion>
+                </item>
+            </list>
+        </MD_SUBJECT_PODCAST>
+
+        <!-- Do not name this ACCESSCONDITION_PODCAST, that would replace the group doc's open access condition -->
+        <MD_ACCESSLICENSE_PODCAST>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:relatedItem[@type="host" and @otherType="podcast"]/mods:accessCondition[@type="use and reproduction"]
+                    </xpath>
+                    <addToDefault>false</addToDefault>
+                    <addUntokenizedVersion>false</addUntokenizedVersion>
+                </item>
+            </list>
+        </MD_ACCESSLICENSE_PODCAST>
+
         <!-- This field is important, see chapter 2.11 of the manual -->
         <MD_TITLE>
             <list>
@@ -5301,8 +5372,9 @@
         <MD_ACCESSLICENSE_NEWSPAPER>
             <list>
                 <item>
-                    <xpath>mets:xmlData/mods:mods/mods:relatedItem[@type="host"]/mods:accessCondition[@type="use
-                        and reproduction"]</xpath>
+                    <xpath>mets:xmlData/mods:mods/mods:relatedItem[@type="host" and
+                        not(@otherType="podcast")]/mods:accessCondition[@type="use and reproduction"]
+                    </xpath>
                     <addToDefault>false</addToDefault>
                 </item>
             </list>
@@ -5321,7 +5393,7 @@
         <MD_SUBTITLE_NEWSPAPER>
             <list>
                 <item>
-                    <xpath>mets:xmlData/mods:mods/mods:relatedItem[@type="host" and @otherType="podcast"]/mods:titleInfo/mods:subTitle
+                    <xpath>mets:xmlData/mods:mods/mods:relatedItem[@type="host" and not(@otherType="podcast")]/mods:titleInfo/mods:subTitle
                     </xpath>
                     <addToDefault>true</addToDefault>
                 </item>

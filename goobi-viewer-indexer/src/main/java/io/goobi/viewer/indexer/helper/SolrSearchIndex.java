@@ -833,10 +833,11 @@ public final class SolrSearchIndex {
      *
      * @param groupIdField Field name of the group identifier.
      * @param groupId Field value of the group identifier.
-     * @param metadata Map with additional metadata fields to add to the group document.
+     * @param metadata Map with additional metadata fields (and all their values) to add to the group document.
      * @param obsoleteIddocs Collection to which the IDDOCs of existing group documents to replace are added; may be null
      * @return Group SolrInputDocument, if created.
      * @should create new document with all values if none exists
+     * @should add all values of multi valued fields
      * @should create updated document with all values if one already exists
      * @should add default field
      * @should add access conditions
@@ -846,7 +847,7 @@ public final class SolrSearchIndex {
      * @should keep earliest creation date of existing group docs
      * @should ignore non group docs with same pi
      */
-    public SolrInputDocument checkAndCreateGroupDoc(String groupIdField, String groupId, Map<String, String> metadata,
+    public SolrInputDocument checkAndCreateGroupDoc(String groupIdField, String groupId, Map<String, List<String>> metadata,
             Collection<String> obsoleteIddocs) {
         try {
             String iddoc = getGroupDocIddoc(groupId);
@@ -877,10 +878,16 @@ public final class SolrSearchIndex {
             StringBuilder sbDefault = new StringBuilder();
             sbDefault.append(groupId).append(' ');
             if (metadata != null) {
-                for (Entry<String, String> entry : metadata.entrySet()) {
-                    doc.setField(entry.getKey(), entry.getValue());
+                for (Entry<String, List<String>> entry : metadata.entrySet()) {
+                    if (entry.getValue() == null || entry.getValue().isEmpty()) {
+                        continue;
+                    }
+                    // Replaces any value set above (e.g. ACCESSCONDITION)
+                    doc.setField(entry.getKey(), entry.getValue().size() == 1 ? entry.getValue().get(0) : new ArrayList<>(entry.getValue()));
                     if (!SolrConstants.THUMBNAIL.equals(entry.getKey())) {
-                        sbDefault.append(entry.getValue()).append(' ');
+                        for (String value : entry.getValue()) {
+                            sbDefault.append(value).append(' ');
+                        }
                     }
                 }
             }

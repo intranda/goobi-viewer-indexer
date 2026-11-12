@@ -25,6 +25,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -1188,6 +1189,29 @@ class IndexerTest extends AbstractSolrEnabledTest {
         assertEquals(1, docsToAdd.size());
         assertEquals(SolrSearchIndex.getGroupDocIddoc("ID123"), docsToAdd.get(0).getFieldValue(SolrConstants.IDDOC));
         assertEquals(Collections.singleton(oldIddoc), indexer.iddocsToDelete);
+    }
+
+    /**
+     * @see Indexer#addGroupDocs(IndexObject,ISolrWriteStrategy)
+     * @verifies add all values of multi valued fields to group doc
+     */
+    @Test
+    void addGroupDocs_shouldAddAllValuesOfMultiValuedFieldsToGroupDoc() throws IOException {
+        Indexer indexer = new MetsIndexer(hotfolder);
+        IndexObject indexObj = new IndexObject(UUID.randomUUID().toString());
+        indexObj.getGroupIds().put(SolrConstants.PREFIX_GROUPID + "PODCAST", "PODCAST123");
+        indexObj.addToLucene("MD_TITLE_PODCAST", "Podcast title");
+        indexObj.addToLucene("MD_SUBJECT_PODCAST", "Arts");
+        indexObj.addToLucene("MD_SUBJECT_PODCAST", "Books");
+        indexObj.addToLucene("MD_SUBJECT_PODCAST", "Arts");
+
+        ISolrWriteStrategy strategy = AbstractWriteStrategy.create(null, new HashMap<>(), hotfolder);
+        indexer.addGroupDocs(indexObj, strategy);
+        List<SolrInputDocument> docs = ((LazySolrWriteStrategy) strategy).getDocsToAdd();
+        assertEquals(1, docs.size());
+        assertEquals(List.of("Arts", "Books"), new ArrayList<>(docs.get(0).getFieldValues("MD_SUBJECT")));
+        assertEquals("Podcast title", docs.get(0).getFieldValue(SolrConstants.LABEL));
+        assertEquals("podcast", docs.get(0).getFieldValue(SolrConstants.DOCSTRCT));
     }
 
     /**

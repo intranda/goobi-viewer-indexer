@@ -131,9 +131,9 @@ class SolrSearchIndexTest extends AbstractSolrEnabledTest {
      */
     @Test
     void checkAndCreateGroupDoc_shouldCreateNewDocumentWithAllValuesIfNoneExists() {
-        Map<String, String> moreMetadata = new HashMap<>();
-        moreMetadata.put("MD_SHELFMARK", "shelfmark");
-        moreMetadata.put("MD_TITLE", "title");
+        Map<String, List<String>> moreMetadata = new HashMap<>();
+        moreMetadata.put("MD_SHELFMARK", List.of("shelfmark"));
+        moreMetadata.put("MD_TITLE", List.of("title"));
         SolrInputDocument doc = searchIndex.checkAndCreateGroupDoc(SolrConstants.PREFIX_GROUPID + "TEST", "id10T", moreMetadata, null);
         Assertions.assertNotNull(doc);
         Assertions.assertEquals(SolrSearchIndex.getGroupDocIddoc("id10T"), doc.getFieldValue(SolrConstants.IDDOC));
@@ -153,17 +153,17 @@ class SolrSearchIndexTest extends AbstractSolrEnabledTest {
      */
     @Test
     void checkAndCreateGroupDoc_shouldCreateUpdatedDocumentWithAllValuesIfOneAlreadyExists() throws Exception {
-        Map<String, String> moreMetadata = new HashMap<>();
-        moreMetadata.put("MD_SHELFMARK", "old_shelfmark");
-        moreMetadata.put("MD_TITLE", "old_title");
+        Map<String, List<String>> moreMetadata = new HashMap<>();
+        moreMetadata.put("MD_SHELFMARK", List.of("old_shelfmark"));
+        moreMetadata.put("MD_TITLE", List.of("old_title"));
         SolrInputDocument doc = searchIndex.checkAndCreateGroupDoc(SolrConstants.PREFIX_GROUPID + "TEST", "id10T", moreMetadata, null);
         Assertions.assertNotNull(doc);
         searchIndex.writeToIndex(doc);
         searchIndex.commit(false);
 
         moreMetadata = new HashMap<>();
-        moreMetadata.put("MD_SHELFMARK", "new_shelfmark");
-        moreMetadata.put("MD_TITLE", "new_title");
+        moreMetadata.put("MD_SHELFMARK", List.of("new_shelfmark"));
+        moreMetadata.put("MD_TITLE", List.of("new_title"));
         SolrInputDocument doc2 = searchIndex.checkAndCreateGroupDoc(SolrConstants.PREFIX_GROUPID + "TEST", "id10T", moreMetadata, null);
         Assertions.assertNotNull(doc2);
         Assertions.assertEquals(doc.getFieldValue(SolrConstants.IDDOC), doc2.getFieldValue(SolrConstants.IDDOC));
@@ -182,9 +182,9 @@ class SolrSearchIndexTest extends AbstractSolrEnabledTest {
      */
     @Test
     void checkAndCreateGroupDoc_shouldAddDefaultField() {
-        Map<String, String> moreMetadata = new HashMap<>();
-        moreMetadata.put("MD_SHELFMARK", "shelfmark");
-        moreMetadata.put("MD_TITLE", "title");
+        Map<String, List<String>> moreMetadata = new HashMap<>();
+        moreMetadata.put("MD_SHELFMARK", List.of("shelfmark"));
+        moreMetadata.put("MD_TITLE", List.of("title"));
         SolrInputDocument doc =
                 searchIndex.checkAndCreateGroupDoc(SolrConstants.PREFIX_GROUPID + "TEST", "id10T", moreMetadata, null);
         Assertions.assertNotNull(doc);
@@ -327,9 +327,9 @@ class SolrSearchIndexTest extends AbstractSolrEnabledTest {
      */
     @Test
     void checkAndCreateGroupDoc_shouldNotAddThumbnailToDefaultField() {
-        Map<String, String> moreMetadata = new HashMap<>();
-        moreMetadata.put("MD_TITLE", "title");
-        moreMetadata.put(SolrConstants.THUMBNAIL, "https://example.com/podcast.jpg");
+        Map<String, List<String>> moreMetadata = new HashMap<>();
+        moreMetadata.put("MD_TITLE", List.of("title"));
+        moreMetadata.put(SolrConstants.THUMBNAIL, List.of("https://example.com/podcast.jpg"));
         SolrInputDocument doc = searchIndex.checkAndCreateGroupDoc(SolrConstants.PREFIX_GROUPID + "TEST", "id10T", moreMetadata, null);
         Assertions.assertNotNull(doc);
         Assertions.assertEquals("https://example.com/podcast.jpg", doc.getFieldValue(SolrConstants.THUMBNAIL));
@@ -337,6 +337,22 @@ class SolrSearchIndexTest extends AbstractSolrEnabledTest {
         Assertions.assertNotNull(defaultValue);
         Assertions.assertTrue(defaultValue.contains("title"));
         Assertions.assertFalse(defaultValue.contains("podcast.jpg"));
+    }
+
+    /**
+     * @see SolrSearchIndex#checkAndCreateGroupDoc(String,String,Map,Collection)
+     * @verifies add all values of multi valued fields
+     */
+    @Test
+    void checkAndCreateGroupDoc_shouldAddAllValuesOfMultiValuedFields() {
+        Map<String, List<String>> moreMetadata = new HashMap<>();
+        moreMetadata.put("MD_SUBJECT", List.of("Arts", "Books"));
+        SolrInputDocument doc = searchIndex.checkAndCreateGroupDoc(SolrConstants.PREFIX_GROUPID + "TEST", "id10T", moreMetadata, null);
+        Assertions.assertNotNull(doc);
+        Assertions.assertEquals(List.of("Arts", "Books"), new ArrayList<>(doc.getFieldValues("MD_SUBJECT")));
+        String defaultValue = (String) doc.getFieldValue(SolrConstants.DEFAULT);
+        Assertions.assertTrue(defaultValue.contains("Arts"));
+        Assertions.assertTrue(defaultValue.contains("Books"));
     }
 
     /**
