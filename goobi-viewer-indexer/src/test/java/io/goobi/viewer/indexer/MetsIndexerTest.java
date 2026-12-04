@@ -57,6 +57,7 @@ import io.goobi.viewer.indexer.helper.JDomXP;
 import io.goobi.viewer.indexer.helper.JDomXP.FileFormat;
 import io.goobi.viewer.indexer.helper.SolrSearchIndex;
 import io.goobi.viewer.indexer.helper.Utils;
+import io.goobi.viewer.indexer.model.IndexObject;
 import io.goobi.viewer.indexer.model.IndexingResult;
 import io.goobi.viewer.indexer.model.PhysicalElement;
 import io.goobi.viewer.indexer.model.SolrConstants;
@@ -74,6 +75,7 @@ class MetsIndexerTest extends AbstractSolrEnabledTest {
 
     private static final String PI = IndexerTest.PI_KLEIUNIV;
     private static final String PI2 = "H030001";
+    private static final String PODCAST_EPISODE_FILE = "src/test/resources/METS/podcast_episode.xml";
 
     private Path metsFile;
     private Path metsFile2;
@@ -1016,6 +1018,82 @@ class MetsIndexerTest extends AbstractSolrEnabledTest {
                 .size());
     }
 
+    /**
+     * @see MetsIndexer#index(Path,Map,ISolrWriteStrategy,int,boolean)
+     * @verifies add time marks of mapped time areas to docstructs
+     */
+    @Test
+    void index_shouldAddTimeMarksOfMappedTimeAreasToDocstructs() throws Exception {
+        Map<String, Path> dataFolders = new HashMap<>();
+        Path file = Paths.get(PODCAST_EPISODE_FILE);
+        IndexingResult result = new MetsIndexer(hotfolder).index(file, dataFolders, null, 1, false);
+        Assertions.assertNull(result.getError());
+
+        String query = "+" + SolrConstants.PI_TOPSTRUCT + ":podcast_episode_test +" + SolrConstants.DOCTYPE + ":" + DocType.DOCSTRCT.name();
+        SolrDocumentList docs = SolrIndexerDaemon.getInstance().getSearchIndex().search(query, null);
+        assertEquals(9, docs.size());
+        int chapters = 0;
+        for (SolrDocument doc : docs) {
+            String logId = (String) doc.getFieldValue(SolrConstants.LOGID);
+            if ("LOG_0000".equals(logId)) {
+                Assertions.assertNull(doc.getFieldValue(Indexer.FIELD_TIME_START));
+                Assertions.assertNull(doc.getFieldValue(Indexer.FIELD_TIME_END));
+            } else {
+                Assertions.assertNotNull(doc.getFieldValue(Indexer.FIELD_TIME_START), logId);
+                Assertions.assertNotNull(doc.getFieldValue(Indexer.FIELD_TIME_END), logId);
+                chapters++;
+            }
+            if ("LOG_0002".equals(logId)) {
+                assertEquals("00:04:11", SolrSearchIndex.getSingleFieldStringValue(doc, Indexer.FIELD_TIME_START));
+                assertEquals("00:07:55", SolrSearchIndex.getSingleFieldStringValue(doc, Indexer.FIELD_TIME_END));
+            }
+        }
+        assertEquals(8, chapters);
+    }
+
+    /**
+     * @see MetsIndexer#addGroupThumbnailsFromFileGroups(IndexObject,JDomXP)
+     * @verifies add thumbnail from group teaser file group
+     */
+    @Test
+    void addGroupThumbnailsFromFileGroups_shouldAddThumbnailFromGroupTeaserFileGroup() throws Exception {
+        IndexObject indexObj = new IndexObject("1", "podcast_episode_test");
+        indexObj.getGroupIds().put(SolrConstants.PREFIX_GROUPID + "PODCAST", "podcast_test");
+
+        MetsIndexer.addGroupThumbnailsFromFileGroups(indexObj, new JDomXP(new File(PODCAST_EPISODE_FILE)));
+        assertEquals(1, indexObj.getLuceneFieldsWithName("THUMBNAIL_PODCAST").size());
+        assertEquals("podcast_episode_test/podcast_test.png", indexObj.getLuceneFieldWithName("THUMBNAIL_PODCAST").getValue());
+    }
+
+    /**
+     * @see MetsIndexer#addGroupThumbnailsFromFileGroups(IndexObject,JDomXP)
+     * @verifies replace configured group thumbnail
+     */
+    @Test
+    void addGroupThumbnailsFromFileGroups_shouldReplaceConfiguredGroupThumbnail() throws Exception {
+        IndexObject indexObj = new IndexObject("1", "podcast_episode_test");
+        indexObj.getGroupIds().put(SolrConstants.PREFIX_GROUPID + "PODCAST", "podcast_test");
+        indexObj.addToLucene("THUMBNAIL_PODCAST", "https://example.com/podcast.jpg");
+
+        MetsIndexer.addGroupThumbnailsFromFileGroups(indexObj, new JDomXP(new File(PODCAST_EPISODE_FILE)));
+        assertEquals(1, indexObj.getLuceneFieldsWithName("THUMBNAIL_PODCAST").size());
+        assertEquals("podcast_episode_test/podcast_test.png", indexObj.getLuceneFieldWithName("THUMBNAIL_PODCAST").getValue());
+    }
+
+    /**
+     * @see MetsIndexer#addGroupThumbnailsFromFileGroups(IndexObject,JDomXP)
+     * @verifies not add thumbnail if file group missing
+     */
+    @Test
+    void addGroupThumbnailsFromFileGroups_shouldNotAddThumbnailIfFileGroupMissing() throws Exception {
+        IndexObject indexObj = new IndexObject("1", "podcast_episode_test");
+        indexObj.getGroupIds().put(SolrConstants.PREFIX_GROUPID + "SERIES", "series_test");
+
+        MetsIndexer.addGroupThumbnailsFromFileGroups(indexObj, new JDomXP(new File(PODCAST_EPISODE_FILE)));
+        Assertions.assertNull(indexObj.getLuceneFieldWithName("THUMBNAIL_SERIES"));
+        Assertions.assertNull(indexObj.getLuceneFieldWithName("THUMBNAIL_PODCAST"));
+    }
+
     @Test
     void index_shouldWriteThumbnailCorrectly() throws Exception {
         // WRITE THUMBNAIL FROM use="banner"
@@ -1713,6 +1791,63 @@ class MetsIndexerTest extends AbstractSolrEnabledTest {
                         (d1, d2) -> new ArrayList<>(CollectionUtils.union(d1, d2))));
         Assertions.assertEquals(37, hasImagesMap.get(Boolean.TRUE).size());
 
+    }
+
+    /**
+     * @see MetsIndexer#index(Path,Map,ISolrWriteStrategy,int,boolean)
+     * @verifies treat top element as mapped to all pages if no pages mapped to it
+     * @verifies not apply all pages fallback to non top elements
+     */
+    @Test
+    void index_shouldTreatTopElementAsMappedToAllPagesIfNoPagesMappedToIt() throws Exception {
+        Map<String, Path> dataFolders = new HashMap<>();
+        Path metsPath = Paths.get("src/test/resources/METS/34192383_pdfpages_unmappedtop.xml").toAbsolutePath();
+        MetsIndexer indexer = new MetsIndexer(hotfolder, List.of("OGG", "MP3", "PRESENTATION"));
+        IndexingResult result = indexer.index(metsPath, dataFolders, null, 1, false);
+        Assertions.assertNull(result.getError());
+
+        // Top element has no smLink, but must be indexed as if all pages were mapped to it
+        SolrDocument mainDoc = SolrIndexerDaemon.getInstance()
+                .getSearchIndex()
+                .search("+%s:%s +%s:%s".formatted(SolrConstants.PI, "34192383_3", SolrConstants.ISWORK, "true"), null)
+                .get(0);
+        assertEquals("application/pdf", mainDoc.getFieldValue(SolrConstants.MIMETYPE));
+        assertEquals(Boolean.TRUE, mainDoc.getFieldValue("BOOL_IMAGEAVAILABLE"));
+        assertEquals("00000001.pdf", mainDoc.getFieldValue(SolrConstants.THUMBNAIL));
+        assertEquals(1, mainDoc.getFieldValue(SolrConstants.THUMBPAGENO));
+        assertEquals(37, mainDoc.getFieldValue(SolrConstants.NUMPAGES));
+
+        // The child element mapped to the pages remains the page owner
+        SolrDocumentList childDocs = SolrIndexerDaemon.getInstance()
+                .getSearchIndex()
+                .search("+%s:%s +%s:%s".formatted(SolrConstants.PI_TOPSTRUCT, "34192383_3", SolrConstants.LOGID, "LOG_0001")
+                        + " +" + SolrConstants.DOCTYPE + ":DOCSTRCT", null);
+        assertEquals(1, childDocs.size());
+        String childIddoc = String.valueOf(childDocs.get(0).getFieldValue(SolrConstants.IDDOC));
+        assertEquals(37, childDocs.get(0).getFieldValue(SolrConstants.NUMPAGES));
+
+        SolrDocumentList pageDocs = SolrIndexerDaemon.getInstance()
+                .getSearchIndex()
+                .search("+%s:%s +%s:%s".formatted(SolrConstants.PI_TOPSTRUCT, "34192383_3", SolrConstants.DOCTYPE, "PAGE"), null);
+        assertEquals(37, pageDocs.size());
+        for (SolrDocument pageDoc : pageDocs) {
+            assertEquals(childIddoc, String.valueOf(pageDoc.getFieldValue(SolrConstants.IDDOC_OWNER)));
+            assertEquals("LOG_0001", pageDoc.getFieldValue(SolrConstants.LOGID));
+        }
+    }
+
+    /**
+     * @see MetsIndexer#getAllPagePhysIds()
+     * @verifies return all page ids
+     */
+    @Test
+    void getAllPagePhysIds_shouldReturnAllPageIds() throws Exception {
+        MetsIndexer indexer = new MetsIndexer(hotfolder);
+        indexer.initJDomXP(Paths.get("src/test/resources/METS/34192383_pdfpages_unmappedtop.xml"));
+        List<String> result = indexer.getAllPagePhysIds();
+        assertEquals(37, result.size());
+        assertEquals("PHYS_0001", result.get(0));
+        assertEquals("PHYS_0037", result.get(36));
     }
 
     /**

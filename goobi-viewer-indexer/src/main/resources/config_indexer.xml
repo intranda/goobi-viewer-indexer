@@ -61,6 +61,8 @@
 		<mixFolder>mix</mixFolder>
 		<cmsFolder>cms</cmsFolder>
         <meiFolder>mei</meiFolder>
+		<transcriptFolder>transcript</transcriptFolder>
+		<vttFolder>vtt</vttFolder>
 		<teiFolder>tei</teiFolder>
 		<cmdiFolder>cmdi</cmdiFolder>
 
@@ -68,6 +70,7 @@
 		<indexedLido>indexed_lido</indexedLido>
 		<indexedEad>indexed_ead</indexedEad>
 		<indexedDenkXweb>indexed_denkxweb</indexedDenkXweb>
+		<indexedEntityXml>indexed_entityxml</indexedEntityXml>
 		<indexedDublinCore>indexed_dublincore</indexedDublinCore>
 		<indexedCMS>indexed_cms</indexedCMS>
         <indexedStatistics>indexed_statistics</indexedStatistics>
@@ -79,6 +82,8 @@
 		<errorMets>/opt/digiverso/viewer/error_mets/</errorMets>
 		<origLido>/opt/digiverso/viewer/orig_lido/</origLido>
 		<origDenkXweb>/opt/digiverso/viewer/orig_denkxweb/</origDenkXweb>
+		<!-- Optional: copies of original (multi-record) entityXML files -->
+		<origEntityXml>/opt/digiverso/viewer/orig_entityxml/</origEntityXml>
 
 		<!-- Delete images, full-texts, etc. from the hotfolder if indexing has failed (default is false) -->
 		<deleteContentFilesOnFailure>false</deleteContentFilesOnFailure>
@@ -108,6 +113,13 @@
 				<gml>http://www.opengis.net/gml/3.2</gml>
 				<inpa>http://goobi.io/INPA/</inpa>
 				<luxArtDic>http://example.com/luxArtistDictionary</luxArtDic>
+				<!-- Namespaces used in entityXML files (only needed if entityXML files are indexed; the entityXML namespace itself (exml) is built in) -->
+				<gndo>https://d-nb.info/standards/elementset/gnd#</gndo>
+				<foaf>http://xmlns.com/foaf/0.1/</foaf>
+				<owl>http://www.w3.org/2002/07/owl#</owl>
+				<geo>http://www.opengis.net/ont/geosparql#</geo>
+				<wgs84>http://www.w3.org/2003/01/geo/wgs84_pos#</wgs84>
+				<bf>http://id.loc.gov/ontologies/bibframe/</bf>
 			</list>
 		</namespaces>
 
@@ -347,6 +359,16 @@
 			<Grafik>Illustration</Grafik>
 			<pathologisches_Präparat>PathologicalSpecimen</pathologisches_Präparat>
 			<Münze>Coin</Münze>
+			<!-- entityXML -->
+			<person>Person</person>
+			<corporateBody>CorporateBody</corporateBody>
+			<place>Place</place>
+			<work>Work</work>
+			<expression>Expression</expression>
+			<manifestation>Manifestation</manifestation>
+			<event>Event</event>
+			<subjectHeading>SubjectHeading</subjectHeading>
+			<entity>Entity</entity>
 		</list>
 	</docstructmapping>
 
@@ -377,6 +399,7 @@
 					<xpath>/mets:mets/@OBJID</xpath>
 					<xpath>lido:administrativeMetadata/lido:recordWrap/lido:recordID</xpath>
 					<xpath>//denkxweb:recId</xpath>
+					<xpath>/exml:*/@xml:id</xpath>
 					<xpath>dc:identifier</xpath>
 					<xpath>ead:ead/ead:archdesc/ead:dsc/ead:c[@level="collection"]/@id</xpath>
 					<getnode>first</getnode>
@@ -739,6 +762,99 @@
 			</list>
 		</SORT_TITLE_SERIES>
 
+		<GROUPID_PODCAST>
+			<list>
+				<item>
+					<xpath>mets:xmlData/mods:mods/mods:relatedItem[@type="host" and @otherType="podcast"]/mods:recordInfo/mods:recordIdentifier</xpath>
+					<addToDefault>false</addToDefault>
+					<addUntokenizedVersion>false</addUntokenizedVersion>
+				</item>
+			</list>
+		</GROUPID_PODCAST>
+
+		<GROUPORDER_PODCAST>
+			<list>
+				<item>
+					<xpath>mets:xmlData/mods:mods/mods:part/@order</xpath>
+					<addToDefault>false</addToDefault>
+					<addUntokenizedVersion>false</addUntokenizedVersion>
+					<replace string="-"></replace>
+				</item>
+			</list>
+		</GROUPORDER_PODCAST>
+
+		<MD_TITLE_PODCAST>
+			<list>
+				<item>
+					<xpath>mets:xmlData/mods:mods/mods:relatedItem[@type="host" and @otherType="podcast"]/mods:titleInfo/mods:title</xpath>
+					<addToDefault>true</addToDefault>
+					<addUntokenizedVersion>true</addUntokenizedVersion>
+				</item>
+			</list>
+		</MD_TITLE_PODCAST>
+
+		<MD_ABSTRACT_PODCAST>
+			<list>
+				<item>
+					<xpath>mets:xmlData/mods:mods/mods:relatedItem[@type="host" and @otherType="podcast"]/mods:abstract</xpath>
+					<addToDefault>false</addToDefault>
+					<addUntokenizedVersion>false</addUntokenizedVersion>
+					<replace char="10">&lt;br /&gt;</replace>
+				</item>
+			</list>
+		</MD_ABSTRACT_PODCAST>
+
+		<MD_LANGUAGE_PODCAST>
+			<list>
+				<item>
+					<xpath>mets:xmlData/mods:mods/mods:relatedItem[@type="host" and @otherType="podcast"]/mods:language/mods:languageTerm[@type="code"][@authority="iso639-2b" or @authority="rfc3066"]</xpath>
+					<addToDefault>false</addToDefault>
+					<addUntokenizedVersion>false</addUntokenizedVersion>
+				</item>
+			</list>
+		</MD_LANGUAGE_PODCAST>
+
+		<MD_PUBLISHER_PODCAST>
+			<list>
+				<item>
+					<xpath>mets:xmlData/mods:mods/mods:relatedItem[@type="host" and @otherType="podcast"]/mods:originInfo/mods:publisher</xpath>
+					<addToDefault>false</addToDefault>
+					<addUntokenizedVersion>false</addUntokenizedVersion>
+				</item>
+			</list>
+		</MD_PUBLISHER_PODCAST>
+
+		<MD_CREATOR_PODCAST>
+			<list>
+				<item>
+					<xpath>mets:xmlData/mods:mods/mods:relatedItem[@type="host" and @otherType="podcast"]/mods:name[mods:role/mods:roleTerm="cre"]/mods:displayForm</xpath>
+					<addToDefault>false</addToDefault>
+					<addUntokenizedVersion>false</addUntokenizedVersion>
+				</item>
+			</list>
+		</MD_CREATOR_PODCAST>
+
+		<MD_SUBJECT_PODCAST>
+			<list>
+				<item>
+					<xpath>mets:xmlData/mods:mods/mods:relatedItem[@type="host" and @otherType="podcast"]/mods:subject/mods:topic</xpath>
+					<addToDefault>false</addToDefault>
+					<addUntokenizedVersion>false</addUntokenizedVersion>
+				</item>
+			</list>
+		</MD_SUBJECT_PODCAST>
+
+		<!-- Do not name this ACCESSCONDITION_PODCAST, that would replace the group doc's open access condition -->
+		<MD_ACCESSLICENSE_PODCAST>
+			<list>
+				<item>
+					<xpath>mets:xmlData/mods:mods/mods:relatedItem[@type="host" and @otherType="podcast"]/mods:accessCondition[@type="use and reproduction"]</xpath>
+					<addToDefault>false</addToDefault>
+					<addUntokenizedVersion>false</addUntokenizedVersion>
+				</item>
+			</list>
+		</MD_ACCESSLICENSE_PODCAST>
+
 		<!-- This field is important, see chapter 2.11 of the manual -->
 		<MD_TITLE>
 			<list>
@@ -753,6 +869,10 @@
                     <xpath>ead:archdesc/ead:did/ead:unittitle</xpath>
                     <xpath>ead:eadheader/ead:filedesc/ead:titlestmt/ead:titleproper</xpath>
                     
+					<xpath>normalize-space(substring(concat(gndo:preferredName[1]/gndo:personalName, ' ', gndo:preferredName[1]/gndo:surname, substring(', ', 1, 2 * (gndo:preferredName[1]/gndo:surname and gndo:preferredName[1]/gndo:forename)), gndo:preferredName[1]/gndo:forename, ' ', gndo:preferredName[1]/gndo:prefix, ' ', gndo:preferredName[1]/gndo:counting), 1, 100000 * (gndo:preferredName[1]/gndo:surname or gndo:preferredName[1]/gndo:forename or gndo:preferredName[1]/gndo:personalName)))</xpath>
+					<xpath>normalize-space(substring(concat(gndo:preferredName[1]/gndo:title, substring(' : ', 1, 3 * boolean(gndo:preferredName[1]/gndo:subtitle)), gndo:preferredName[1]/gndo:subtitle, ' ', gndo:preferredName[1]/gndo:counting), 1, 100000 * boolean(gndo:preferredName[1]/gndo:title)))</xpath>
+					<xpath>normalize-space(concat(gndo:preferredName[1][not(gndo:surname or gndo:forename or gndo:personalName or gndo:title)]/text()[1], ' ', gndo:preferredName[1][not(gndo:surname or gndo:forename or gndo:personalName or gndo:title)]/gndo:counting, ' ', gndo:preferredName[1][not(gndo:surname or gndo:forename or gndo:personalName or gndo:title)]/text()[2]))</xpath>
+					<xpath>self::exml:*[not(gndo:preferredName)]/dc:title</xpath>
 					<addToDefault>true</addToDefault>
 					<addSortField>true</addSortField>
 					<replace string="&lt;ns&gt;"></replace>
@@ -1273,6 +1393,17 @@
                         <field name="NORM_URI">@identifier</field>
 					</groupEntity>
 				</item>
+				<!-- entityXML -->
+				<item>
+					<xpath>gndo:firstAuthor | gndo:author</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="PERSON">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="MD_ROLE">local-name()</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
 			</list>
 		</MD_AUTHOR>
 
@@ -1402,6 +1533,17 @@
 						<field name="MD_FIRSTNAME">mods:namePart[@type="given"]</field>
 						<field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
 						<field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
+					</groupEntity>
+				</item>
+				<!-- entityXML -->
+				<item>
+					<xpath>gndo:contributor</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="PERSON">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="MD_ROLE">@gndo:role</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
 					</groupEntity>
 				</item>
 			</list>
@@ -1575,6 +1717,16 @@
 						<field name="MD_FIRSTNAME">mods:namePart[@type="given"]</field>
 						<field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
 						<field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
+					</groupEntity>
+				</item>
+				<!-- entityXML -->
+				<item>
+					<xpath>gndo:editor</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="PERSON">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
 					</groupEntity>
 				</item>
 			</list>
@@ -2000,167 +2152,15 @@
 			</list>
 		</MD_CORPORATIONSEARCH>
 
-		<MD_CORPORATEADDRESSEE>
-			<list>
-				<item>
-					<xpath>mets:xmlData/mods:mods/mods:name[@type="corporate"][mods:role/mods:roleTerm="rcp"[@authority="marcrelator"][@type="code"]]</xpath>
-					<groupEntity type="CORPORATION">
-						<field name="MD_VALUE">mods:displayForm</field>
-						<field name="MD_LINK">@xlink:href</field>
-						<field name="MD_CORPORATION" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
-						<field name="MD_LASTNAME">mods:namePart[@type="family"]</field>
-						<field name="MD_FIRSTNAME">mods:namePart[@type="given"]</field>
-						<field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
-						<field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
-					</groupEntity>
-				</item>
-			</list>
-		</MD_CORPORATEADDRESSEE>
-
-		<MD_CORPORATEARTIST>
-			<list>
-				<item>
-					<xpath>mets:xmlData/mods:mods/mods:name[@type="corporate"][mods:role/mods:roleTerm="art"[@authority="marcrelator"][@type="code"]]</xpath>
-					<groupEntity type="CORPORATION">
-						<field name="MD_VALUE">mods:displayForm</field>
-						<field name="MD_LINK">@xlink:href</field>
-						<field name="MD_CORPORATION" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
-						<field name="MD_LASTNAME">mods:namePart[@type="family"]</field>
-						<field name="MD_FIRSTNAME">mods:namePart[@type="given"]</field>
-						<field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
-						<field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
-					</groupEntity>
-				</item>
-			</list>
-		</MD_CORPORATEARTIST>
-
-		<MD_CORPORATEAUTHOR>
-			<list>
-				<item>
-					<xpath>mets:xmlData/mods:mods/mods:name[@type="corporate"][mods:role/mods:roleTerm="aut"[@authority="marcrelator"][@type="code"]]</xpath>
-					<groupEntity type="CORPORATION">
-						<field name="MD_VALUE" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
-						<field name="MD_LINK">@xlink:href</field>
-						<field name="MD_CORPORATION" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
-						<field name="MD_LASTNAME">mods:namePart[@type="family"]</field>
-						<field name="MD_FIRSTNAME">mods:namePart[@type="given"]</field>
-						<field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
-						<field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
-					</groupEntity>
-				</item>
-			</list>
-		</MD_CORPORATEAUTHOR>
-
-		<MD_CORPORATECONTRIBUTOR>
-			<list>
-				<item>
-					<xpath>mets:xmlData/mods:mods/mods:name[@type="corporate"][mods:role/mods:roleTerm="ctb"[@authority="marcrelator"][@type="code"]]</xpath>
-					<groupEntity type="CORPORATION">
-						<field name="MD_VALUE">mods:displayForm</field>
-						<field name="MD_LINK">@xlink:href</field>
-						<field name="MD_CORPORATION" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
-						<field name="MD_LASTNAME">mods:namePart[@type="family"]</field>
-						<field name="MD_FIRSTNAME">mods:namePart[@type="given"]</field>
-						<field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
-						<field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
-					</groupEntity>
-				</item>
-			</list>
-		</MD_CORPORATECONTRIBUTOR>
-
-		<MD_CORPORATECORRESPONDENT>
-			<list>
-				<item>
-					<xpath>mets:xmlData/mods:mods/mods:name[@type="corporate"][mods:role/mods:roleTerm="crp"[@authority="marcrelator"][@type="code"]]</xpath>
-					<groupEntity type="CORPORATION">
-						<field name="MD_VALUE">mods:displayForm</field>
-						<field name="MD_LINK">@xlink:href</field>
-						<field name="MD_CORPORATION" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
-						<field name="MD_LASTNAME">mods:namePart[@type="family"]</field>
-						<field name="MD_FIRSTNAME">mods:namePart[@type="given"]</field>
-						<field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
-						<field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
-					</groupEntity>
-				</item>
-			</list>
-		</MD_CORPORATECORRESPONDENT>
-
-		<MD_CORPORATECREATOR>
-			<list>
-				<item>
-					<xpath>mets:xmlData/mods:mods/mods:name[@type="corporate"][mods:role/mods:roleTerm="cre"[@authority="marcrelator"][@type="code"]]</xpath>
-					<groupEntity type="CORPORATION">
-						<field name="MD_VALUE">mods:displayForm</field>
-						<field name="MD_LINK">@xlink:href</field>
-						<field name="MD_CORPORATION" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
-						<field name="MD_LASTNAME">mods:namePart[@type="family"]</field>
-						<field name="MD_FIRSTNAME">mods:namePart[@type="given"]</field>
-						<field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
-						<field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
-					</groupEntity>
-				</item>
-			</list>
-		</MD_CORPORATECREATOR>
-
-		<MD_CORPORATEDEPICTED>
-			<list>
-				<item>
-					<xpath>mets:xmlData/mods:mods/mods:name[@type="corporate"][mods:role/mods:roleTerm="dpc"[@authority="marcrelator"][@type="code"]]</xpath>
-					<groupEntity type="CORPORATION">
-						<field name="MD_VALUE">mods:displayForm</field>
-						<field name="MD_LINK">@xlink:href</field>
-						<field name="MD_CORPORATION" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
-						<field name="MD_LASTNAME">mods:namePart[@type="family"]</field>
-						<field name="MD_FIRSTNAME">mods:namePart[@type="given"]</field>
-						<field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
-						<field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
-					</groupEntity>
-				</item>
-			</list>
-		</MD_CORPORATEDEPICTED>
-
-		<MD_CORPORATEFORMEROWNER>
-			<list>
-				<item>
-					<xpath>mets:xmlData/mods:mods/mods:name[@type="corporate"][mods:role/mods:roleTerm="fmo"[@authority="marcrelator"][@type="code"]]</xpath>
-					<groupEntity type="CORPORATION">
-						<field name="MD_VALUE">mods:displayForm</field>
-						<field name="MD_LINK">@xlink:href</field>
-						<field name="MD_CORPORATION" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
-						<field name="MD_LASTNAME">mods:namePart[@type="family"]</field>
-						<field name="MD_FIRSTNAME">mods:namePart[@type="given"]</field>
-						<field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
-						<field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
-					</groupEntity>
-				</item>
-			</list>
-		</MD_CORPORATEFORMEROWNER>
-
-		<MD_CORPORATEORIGINATOR>
-			<list>
-				<item>
-					<xpath>mets:xmlData/mods:mods/mods:name[@type="corporate"][mods:role/mods:roleTerm="org"[@authority="marcrelator"][@type="code"]]</xpath>
-					<groupEntity type="CORPORATION">
-						<field name="MD_VALUE">mods:displayForm</field>
-						<field name="MD_LINK">@xlink:href</field>
-						<field name="MD_CORPORATION" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
-						<field name="MD_LASTNAME">mods:namePart[@type="family"]</field>
-						<field name="MD_FIRSTNAME">mods:namePart[@type="given"]</field>
-						<field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
-						<field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
-					</groupEntity>
-				</item>
-			</list>
-		</MD_CORPORATEORIGINATOR>
-        
-        <MD_CORPORATEOTHER>
+        <MD_CORPORATE_ADDRESSEE>
             <list>
                 <item>
-                    <xpath>mets:xmlData/mods:mods/mods:name[@type="corporate"][mods:role/mods:roleTerm="oth"[@authority="marcrelator"][@type="code"]]</xpath>
+                    <xpath>mets:xmlData/mods:mods/mods:name[@type='corporate'][mods:role/mods:roleTerm="rcp"[@authority='marcrelator'][@type='code']]</xpath>
                     <groupEntity type="CORPORATION">
                         <field name="MD_VALUE">mods:displayForm</field>
+                        <field name="MD_DISPLAYFORM">mods:displayForm</field>
                         <field name="MD_LINK">@xlink:href</field>
-                        <field name="MD_CORPORATION" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_CORPORATION">mods:namePart[not(@type)]</field>
                         <field name="MD_LASTNAME">mods:namePart[@type="family"]</field>
                         <field name="MD_FIRSTNAME">mods:namePart[@type="given"]</field>
                         <field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
@@ -2168,7 +2168,481 @@
                     </groupEntity>
                 </item>
             </list>
-        </MD_CORPORATEOTHER>
+        </MD_CORPORATE_ADDRESSEE>
+
+        <MD_CORPORATE_ARTIST>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:name[@type='corporate'][mods:role/mods:roleTerm="art"[@authority='marcrelator'][@type='code']]</xpath>
+                    <groupEntity type="CORPORATION">
+                        <field name="MD_VALUE" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LINK">@xlink:href</field>
+                        <field name="MD_CORPORATION">mods:namePart[not(@type)]</field>
+                        <field name="MD_LASTNAME">mods:namePart[@type="family"]</field>
+                        <field name="MD_FIRSTNAME">mods:namePart[@type="given"]</field>
+                        <field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
+                        <field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
+                    </groupEntity>
+                </item>
+            </list>
+        </MD_CORPORATE_ARTIST>
+
+        <MD_CORPORATE_AUTHOR>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:name[@type='corporate'][mods:role/mods:roleTerm="aut"[@authority='marcrelator'][@type='code']]</xpath>
+                    <groupEntity type="CORPORATION">
+                        <field name="MD_VALUE" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LINK">@xlink:href</field>
+                        <field name="MD_CORPORATION" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
+                        <field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
+                    </groupEntity>
+                </item>
+            </list>
+        </MD_CORPORATE_AUTHOR>
+        
+        <MD_CORPORATE_CLIENT>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:name[@type='corporate'][mods:role/mods:roleTerm="cli"[@authority='marcrelator'][@type='code']]</xpath>
+                    <groupEntity type="CORPORATION">
+                        <field name="MD_VALUE" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LINK">@xlink:href</field>
+                        <field name="MD_CORPORATION" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
+                        <field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
+                    </groupEntity>
+                </item>
+            </list>
+        </MD_CORPORATE_CLIENT>
+
+        <MD_CORPORATE_COMPILER>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:name[@type='corporate'][mods:role/mods:roleTerm="com"[@authority='marcrelator'][@type='code']]</xpath>
+                    <groupEntity type="CORPORATION">
+                        <field name="MD_VALUE" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LINK">@xlink:href</field>
+                        <field name="MD_CORPORATION" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
+                        <field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
+                    </groupEntity>
+                </item>
+            </list>
+        </MD_CORPORATE_COMPILER>
+        
+        <MD_CORPORATE_COMPOSER>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:name[@type='corporate'][mods:role/mods:roleTerm="cmp"[@authority='marcrelator'][@type='code']]</xpath>
+                    <groupEntity type="CORPORATION">
+                        <field name="MD_VALUE" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LINK">@xlink:href</field>
+                        <field name="MD_CORPORATION" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
+                        <field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
+                    </groupEntity>
+                </item>
+            </list>
+        </MD_CORPORATE_COMPOSER>
+        
+        <MD_CORPORATE_CONTRIBUTOR>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:name[@type='corporate'][mods:role/mods:roleTerm="ctb"[@authority='marcrelator'][@type='code']]</xpath>
+                    <groupEntity type="CORPORATION">
+                        <field name="MD_VALUE" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LINK">@xlink:href</field>
+                        <field name="MD_CORPORATION" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
+                        <field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
+                    </groupEntity>
+                </item>
+            </list>
+        </MD_CORPORATE_CONTRIBUTOR>
+
+        <MD_CORPORATE_CORRESPONDENT>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:name[@type='corporate'][mods:role/mods:roleTerm="crp"[@authority='marcrelator'][@type='code']]</xpath>
+                    <groupEntity type="CORPORATION">
+                        <field name="MD_VALUE" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LINK">@xlink:href</field>
+                        <field name="MD_CORPORATION" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
+                        <field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
+                    </groupEntity>
+                </item>
+            </list>
+        </MD_CORPORATE_CORRESPONDENT>
+        
+        <MD_CORPORATE_CREATOR>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:name[@type='corporate'][mods:role/mods:roleTerm="cre"[@authority='marcrelator'][@type='code']]
+
+                    </xpath>
+                    <groupEntity type="CORPORATION">
+                        <field name="MD_VALUE" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LINK">@xlink:href</field>
+                        <field name="MD_CORPORATION" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
+                        <field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
+                    </groupEntity>
+                </item>
+            </list>
+        </MD_CORPORATE_CREATOR>
+        
+        <MD_CORPORATE_DEDICATEE>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:name[@type='corporate'][mods:role/mods:roleTerm="dte"[@authority='marcrelator'][@type='code']]</xpath>
+                    <groupEntity type="CORPORATION">
+                        <field name="MD_VALUE">mods:displayForm</field>
+                        <field name="MD_DISPLAYFORM">mods:displayForm</field>
+                        <field name="MD_LINK">@xlink:href</field>
+                        <field name="MD_CORPORATION">mods:namePart[not(@type)]</field>
+                        <field name="MD_LASTNAME">mods:namePart[@type="family"]</field>
+                        <field name="MD_FIRSTNAME">mods:namePart[@type="given"]</field>
+                        <field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
+                        <field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
+                    </groupEntity>
+                </item>
+            </list>
+        </MD_CORPORATE_DEDICATEE>
+        
+        <MD_CORPORATE_DEGREE_GRANTING_INSTITUTION>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:name[@type='corporate'][mods:role/mods:roleTerm="dgg"[@authority='marcrelator'][@type='code']]</xpath>
+                    <groupEntity type="CORPORATION">
+                        <field name="MD_VALUE">mods:displayForm</field>
+                        <field name="MD_DISPLAYFORM">mods:displayForm</field>
+                        <field name="MD_LINK">@xlink:href</field>
+                        <field name="MD_CORPORATION">mods:namePart[not(@type)]</field>
+                        <field name="MD_LASTNAME">mods:namePart[@type="family"]</field>
+                        <field name="MD_FIRSTNAME">mods:namePart[@type="given"]</field>
+                        <field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
+                        <field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
+                    </groupEntity>
+                </item>
+            </list>
+        </MD_CORPORATE_DEGREE_GRANTING_INSTITUTION>
+
+        <MD_CORPORATE_DEPICTED>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:name[@type='corporate'][mods:role/mods:roleTerm="dpc"[@authority='marcrelator'][@type='code']]</xpath>
+                    <groupEntity type="CORPORATION">
+                        <field name="MD_VALUE" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LINK">@xlink:href</field>
+                        <field name="MD_CORPORATION" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
+                        <field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
+                    </groupEntity>
+                </item>
+            </list>
+        </MD_CORPORATE_DEPICTED>
+        
+        <MD_CORPORATE_DISTRIBUTOR>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:name[@type='corporate'][mods:role/mods:roleTerm="dst"[@authority='marcrelator'][@type='code']]</xpath>
+                    <groupEntity type="CORPORATION">
+                        <field name="MD_VALUE" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LINK">@xlink:href</field>
+                        <field name="MD_CORPORATION" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
+                        <field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
+                    </groupEntity>
+                </item>
+            </list>
+        </MD_CORPORATE_DISTRIBUTOR>
+        
+        <MD_CORPORATE_EDITOR>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:name[@type='corporate'][mods:role/mods:roleTerm="edt"[@authority='marcrelator'][@type='code']]</xpath>
+                    <groupEntity type="CORPORATION">
+                        <field name="MD_VALUE" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LINK">@xlink:href</field>
+                        <field name="MD_CORPORATION" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
+                        <field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
+                    </groupEntity>
+                </item>
+            </list>
+        </MD_CORPORATE_EDITOR>
+
+        <MD_CORPORATE_FORMER_OWNER>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:name[@type='corporate'][mods:role/mods:roleTerm="fmo"[@authority='marcrelator'][@type='code']]
+
+                    </xpath>
+                    <groupEntity type="CORPORATION">
+                        <field name="MD_VALUE" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LINK">@xlink:href</field>
+                        <field name="MD_CORPORATION" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
+                        <field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
+                    </groupEntity>
+                </item>
+            </list>
+        </MD_CORPORATE_FORMER_OWNER>
+        
+        <MD_CORPORATE_HONOREE>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:name[@type='corporate'][mods:role/mods:roleTerm="hnr"[@authority='marcrelator'][@type='code']]</xpath>
+                    <groupEntity type="CORPORATION">
+                        <field name="MD_VALUE" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LINK">@xlink:href</field>
+                        <field name="MD_CORPORATION" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
+                        <field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
+                    </groupEntity>
+                </item>
+            </list>
+        </MD_CORPORATE_HONOREE>
+        
+        <MD_CORPORATE_HOST>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:name[@type='corporate'][mods:role/mods:roleTerm="hst"[@authority='marcrelator'][@type='code']]</xpath>
+                    <groupEntity type="CORPORATION">
+                        <field name="MD_VALUE" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LINK">@xlink:href</field>
+                        <field name="MD_CORPORATION" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
+                        <field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
+                    </groupEntity>
+                </item>
+            </list>
+        </MD_CORPORATE_HOST>
+        
+        <MD_CORPORATE_ORGANIZER>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:name[@type='corporate'][mods:role/mods:roleTerm="orm"[@authority='marcrelator'][@type='code']]</xpath>
+                    <groupEntity type="CORPORATION">
+                        <field name="MD_VALUE" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LINK">@xlink:href</field>
+                        <field name="MD_CORPORATION" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
+                        <field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
+                    </groupEntity>
+                </item>
+            </list>
+        </MD_CORPORATE_ORGANIZER>
+
+        <MD_CORPORATE_ORIGINATOR>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:name[@type='corporate'][mods:role/mods:roleTerm="org"[@authority='marcrelator'][@type='code']]</xpath>
+                    <groupEntity type="CORPORATION">
+                        <field name="MD_VALUE" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LINK">@xlink:href</field>
+                        <field name="MD_CORPORATION" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
+                        <field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
+                    </groupEntity>
+                </item>
+            </list>
+        </MD_CORPORATE_ORIGINATOR>
+        
+        <MD_CORPORATE_OTHER>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:name[@type='corporate'][mods:role/mods:roleTerm="oth"[@authority='marcrelator'][@type='code']]
+
+                    </xpath>
+                    <groupEntity type="CORPORATION">
+                        <field name="MD_VALUE" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LINK">@xlink:href</field>
+                        <field name="MD_CORPORATION" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
+                        <field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
+                    </groupEntity>
+                </item>
+            </list>
+        </MD_CORPORATE_OTHER>
+        
+        <MD_CORPORATE_PHOTOGRAPHER>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:name[@type='corporate'][mods:role/mods:roleTerm="pht"[@authority='marcrelator'][@type='code']]</xpath>
+                    <groupEntity type="CORPORATION">
+                        <field name="MD_VALUE" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LINK">@xlink:href</field>
+                        <field name="MD_CORPORATION" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
+                        <field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
+                    </groupEntity>
+                </item>
+            </list>
+        </MD_CORPORATE_PHOTOGRAPHER>
+        
+        <MD_CORPORATE_PRINTER>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:name[@type='corporate'][mods:role/mods:roleTerm="org"[@authority='marcrelator'][@type='code']]</xpath>
+                    <groupEntity type="CORPORATION">
+                        <field name="MD_VALUE" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LINK">@xlink:href</field>
+                        <field name="MD_CORPORATION" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
+                        <field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
+                    </groupEntity>
+                </item>
+            </list>
+        </MD_CORPORATE_PRINTER>
+        
+        <MD_CORPORATE_PUBLISHER>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:name[@type='corporate'][mods:role/mods:roleTerm="pbl"[@authority='marcrelator'][@type='code']]
+
+                    </xpath>
+                    <groupEntity type="CORPORATION">
+                        <field name="MD_VALUE" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LINK">@xlink:href</field>
+                        <field name="MD_CORPORATION" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
+                        <field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
+                    </groupEntity>
+                </item>
+            </list>
+        </MD_CORPORATE_PUBLISHER>
+        
+        <MD_CORPORATE_PUBLISHING_DIRECTOR>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:name[@type='corporate'][mods:role/mods:roleTerm="pbd"[@authority='marcrelator'][@type='code']]</xpath>
+                    <groupEntity type="CORPORATION">
+                        <field name="MD_VALUE" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LINK">@xlink:href</field>
+                        <field name="MD_CORPORATION" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
+                        <field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
+                    </groupEntity>
+                </item>
+            </list>
+        </MD_CORPORATE_PUBLISHING_DIRECTOR>
+        
+        <MD_CORPORATE_SPONSOR>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:name[@type='corporate'][mods:role/mods:roleTerm="spn"[@authority='marcrelator'][@type='code']]</xpath>
+                    <groupEntity type="CORPORATION">
+                        <field name="MD_VALUE" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LINK">@xlink:href</field>
+                        <field name="MD_CORPORATION" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
+                        <field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
+                    </groupEntity>
+                </item>
+            </list>
+        </MD_CORPORATE_SPONSOR>
+        
+        <MD_CORPORATE_TRANSLATOR>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:name[@type='corporate'][mods:role/mods:roleTerm="trl"[@authority='marcrelator'][@type='code']]</xpath>
+                    <groupEntity type="CORPORATION">
+                        <field name="MD_VALUE" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LINK">@xlink:href</field>
+                        <field name="MD_CORPORATION" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
+                        <field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
+                    </groupEntity>
+                </item>
+            </list>
+        </MD_CORPORATE_TRANSLATOR>
+        
+        <MD_CORPORATE_WRITER_OF_ADDED_TEXT>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:name[@type='corporate'][mods:role/mods:roleTerm="wat"[@authority='marcrelator'][@type='code']]</xpath>
+                    <groupEntity type="CORPORATION">
+                        <field name="MD_VALUE" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LINK">@xlink:href</field>
+                        <field name="MD_CORPORATION" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
+                        <field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
+                    </groupEntity>
+                </item>
+            </list>
+        </MD_CORPORATE_WRITER_OF_ADDED_TEXT>
+        
+        <MD_CORPORATE_WRITER_OF_FOREWORD>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:name[@type='corporate'][mods:role/mods:roleTerm="wfw"[@authority='marcrelator'][@type='code']]
+
+                    </xpath>
+                    <groupEntity type="CORPORATION">
+                        <field name="MD_VALUE" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LINK">@xlink:href</field>
+                        <field name="MD_CORPORATION" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
+                        <field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
+                    </groupEntity>
+                </item>
+            </list>
+        </MD_CORPORATE_WRITER_OF_FOREWORD>
+        
+        <MD_CORPORATE_WRITER_OF_INTRODUCTION>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:name[@type='corporate'][mods:role/mods:roleTerm="win"[@authority='marcrelator'][@type='code']]
+
+                    </xpath>
+                    <groupEntity type="CORPORATION">
+                        <field name="MD_VALUE" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LINK">@xlink:href</field>
+                        <field name="MD_CORPORATION" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
+                        <field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
+                    </groupEntity>
+                </item>
+            </list>
+        </MD_CORPORATE_WRITER_OF_INTRODUCTION>
+        
+        <MD_CORPORATE_WRITER_OF_PREFACE>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:name[@type='corporate'][mods:role/mods:roleTerm="wpr"[@authority='marcrelator'][@type='code']]
+
+                    </xpath>
+                    <groupEntity type="CORPORATION">
+                        <field name="MD_VALUE" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LINK">@xlink:href</field>
+                        <field name="MD_CORPORATION" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
+                        <field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
+                    </groupEntity>
+                </item>
+            </list>
+        </MD_CORPORATE_WRITER_OF_PREFACE>
+        
+        <MD_CORPORATE_WRITER_OF_SUPPLEMENTARY_TEXT>
+            <list>
+                <item>
+                    <xpath>mets:xmlData/mods:mods/mods:name[@type='corporate'][mods:role/mods:roleTerm="wst"[@authority='marcrelator'][@type='code']]
+
+                    </xpath>
+                    <groupEntity type="CORPORATION">
+                        <field name="MD_VALUE" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LINK">@xlink:href</field>
+                        <field name="MD_CORPORATION" concatenate="true" separator=". ">mods:namePart[not(@type)]</field>
+                        <field name="MD_LIFEPERIOD">mods:namePart[@type="date"]</field>
+                        <field name="MD_TERMSOFADDRESS">mods:namePart[@type="termsOfAddress"]</field>
+                    </groupEntity>
+                </item>
+            </list>
+        </MD_CORPORATE_WRITER_OF_SUPPLEMENTARY_TEXT>
 
 		<MD_ZDB>
 			<list>
@@ -2195,6 +2669,16 @@
 					<xpath>mets:xmlData/mods:mods/mods:subject/mods:topic</xpath>
 					<addToDefault>true</addToDefault>
 					<addSortField>true</addSortField>
+				</item>
+				<!-- entityXML -->
+				<item>
+					<xpath>gndo:topic</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="SUBJECT">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
 				</item>
 			</list>
 		</MD_TOPIC>
@@ -2533,11 +3017,21 @@
 		<MD_SIZESOURCEPRINT>
 			<list>
 				<item>
-					<xpath>mets:xmlData/mods:mods/mods:physicalDescription/mods:extent</xpath>
+					<xpath>mets:xmlData/mods:mods/mods:physicalDescription/mods:extent[not(@unit="duration")]</xpath>
 					<addToDefault>true</addToDefault>
 				</item>
 			</list>
 		</MD_SIZESOURCEPRINT>
+
+		<!-- Duration of audio/video recordings, e.g. podcast episodes (HH:mm:ss) -->
+		<MD_DURATION>
+			<list>
+				<item>
+					<xpath>mets:xmlData/mods:mods/mods:physicalDescription/mods:extent[@unit="duration"]</xpath>
+					<addToDefault>true</addToDefault>
+				</item>
+			</list>
+		</MD_DURATION>
 
 		<MD_FORMATSOURCEPRINT>
 			<list>
@@ -2901,6 +3395,19 @@
 					<addToDefault>true</addToDefault>
 					<addSortField>true</addSortField>
 				</item>
+				<!-- entityXML -->
+				<item>
+					<xpath>gndo:professionOrOccupation</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="OTHER">
+						<field name="MD_VALUE">normalize-space(exml:label | self::*[not(exml:label)])</field>
+						<!-- 'significant' = main profession -->
+						<field name="MD_TYPE">@gndo:type</field>
+						<field name="MD_NOTE">exml:note</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
 			</list>
 		</MD_OCCUPATION>
 
@@ -2920,6 +3427,11 @@
 					<xpath>lido:descriptiveMetadata/lido:objectClassificationWrap/lido:classificationWrap/lido:classification[@lido:type="Geschlecht"]/lido:term</xpath>
 					<addToDefault>true</addToDefault>
 					<addSortField>true</addSortField>
+				</item>
+				<!-- entityXML -->
+				<item>
+					<xpath>gndo:gender</xpath>
+					<addToDefault>false</addToDefault>
 				</item>
 			</list>
 		</MD_SEX>
@@ -3020,6 +3532,15 @@
 					<geoJSONSource separator=" / " addSearchField="true">mods:coordinates/point</geoJSONSource>
 					<groupEntity type="LOCATION">
 						<field name="MD_VALUE">concat(intranda:longitude/text(), " / ", intranda:latitude/text())</field>
+					</groupEntity>
+				</item>
+				<!-- entityXML -->
+				<item>
+					<xpath>geo:hasGeometry</xpath>
+					<addToDefault>false</addToDefault>
+					<geoJSONSource separator=" / " addSearchField="true">mods:coordinates/point</geoJSONSource>
+					<groupEntity type="LOCATION">
+						<field name="MD_VALUE">concat(wgs84:long, " / ", wgs84:lat)</field>
 					</groupEntity>
 				</item>
 			</list>
@@ -3578,6 +4099,11 @@
 					<addSortField>true</addSortField>
 					<addUntokenizedVersion>true</addUntokenizedVersion>
 				</item>
+				<!-- entityXML -->
+				<item>
+					<xpath>gndo:biographicalOrHistoricalInformation</xpath>
+					<addToDefault>true</addToDefault>
+				</item>
 			</list>
 		</MD_BIOGRAPHICALINFORMATION>
 
@@ -3912,7 +4438,7 @@
         <GROUPID_NEWSPAPER>
             <list>
                 <item>
-                    <xpath>mets:xmlData/mods:mods/mods:relatedItem[@type="host"]/mods:recordInfo/mods:recordIdentifier</xpath>
+                    <xpath>mets:xmlData/mods:mods/mods:relatedItem[@type="host"]/mods:recordInfo/mods:recordIdentifier[not(@source)]</xpath>
                     <xpath>mets:xmlData/mods:mods/mods:recordInfo/mods:recordIdentifier[@source="zdb-ppn"]</xpath>
                     <addToDefault>false</addToDefault>
                     <addUntokenizedVersion>false</addUntokenizedVersion>
@@ -3933,7 +4459,7 @@
         <MD_ACCESSLICENSE_NEWSPAPER>
             <list>
                 <item>
-                    <xpath>mets:xmlData/mods:mods/mods:relatedItem[@type="host"]/mods:accessCondition[@type="use and reproduction"]</xpath>
+                    <xpath>mets:xmlData/mods:mods/mods:relatedItem[@type="host" and not(@otherType="podcast")]/mods:accessCondition[@type="use and reproduction"]</xpath>
                     <addToDefault>false</addToDefault>
                 </item>
             </list>
@@ -3942,7 +4468,7 @@
         <MD_TITLE_NEWSPAPER>
             <list>
                 <item>
-                    <xpath>mets:xmlData/mods:mods/mods:relatedItem[@type="host"]/mods:titleInfo/mods:title</xpath>
+                    <xpath>mets:xmlData/mods:mods/mods:relatedItem[@type="host" and not(@otherType="podcast")]/mods:titleInfo/mods:title</xpath>
                     <addToDefault>true</addToDefault>
                 </item>
             </list>
@@ -3951,7 +4477,7 @@
         <MD_SUBTITLE_NEWSPAPER>
             <list>
                 <item>
-                    <xpath>mets:xmlData/mods:mods/mods:relatedItem[@type="host"]/mods:titleInfo/mods:subTitle</xpath>
+                    <xpath>mets:xmlData/mods:mods/mods:relatedItem[@type="host" and not(@otherType="podcast")]/mods:titleInfo/mods:subTitle</xpath>
                     <addToDefault>true</addToDefault>
                 </item>
             </list>
@@ -4074,6 +4600,794 @@
 			</list>
 		</MD_PROTECTION_LANG_DE>
 
+
+		<!-- ===== entityXML (GND entity exchange format, namespaces exml/gndo) ===== -->
+		<!-- NORM_URI: GND link (@gndo:ref), authority data is fetched; MD_URI: other links (@ref, e.g. GeoNames), not fetched -->
+
+		<MD_GNDURI>
+			<list>
+				<item>
+					<xpath>@gndo:uri</xpath>
+					<addToDefault>false</addToDefault>
+				</item>
+			</list>
+		</MD_GNDURI>
+
+		<!-- GND entity type of the record, e.g. 'LiteraryOrLegendaryCharacter' -->
+		<MD_ENTITYTYPE>
+			<list>
+				<item>
+					<xpath>@gndo:type</xpath>
+					<addToDefault>false</addToDefault>
+					<replace regex="^.*#"></replace>
+				</item>
+			</list>
+		</MD_ENTITYTYPE>
+
+		<MD_PREFERREDNAME>
+			<list>
+				<item>
+					<xpath>gndo:preferredName</xpath>
+					<addToDefault>true</addToDefault>
+					<addSortField>true</addSortField>
+					<groupEntity type="PERSON">
+						<field name="MD_VALUE">normalize-space(substring(concat(gndo:personalName, ' ', gndo:surname, substring(', ', 1, 2 * (gndo:surname and gndo:forename)), gndo:forename, ' ', gndo:prefix, ' ', gndo:counting), 1, 100000 * (gndo:surname or gndo:forename or gndo:personalName)))</field>
+						<field name="MD_VALUE">normalize-space(substring(concat(gndo:title, substring(' : ', 1, 3 * boolean(gndo:subtitle)), gndo:subtitle, ' ', gndo:counting), 1, 100000 * boolean(gndo:title)))</field>
+						<field name="MD_VALUE">normalize-space(concat(self::*[not(gndo:surname or gndo:forename or gndo:personalName or gndo:title)]/text()[1], ' ', self::*[not(gndo:surname or gndo:forename or gndo:personalName or gndo:title)]/gndo:counting, ' ', self::*[not(gndo:surname or gndo:forename or gndo:personalName or gndo:title)]/text()[2]))</field>
+						<field name="MD_MAINTITLE">gndo:title</field>
+						<field name="MD_SUBTITLE">gndo:subtitle</field>
+						<field name="MD_LASTNAME">gndo:surname</field>
+						<field name="MD_FIRSTNAME">gndo:forename</field>
+						<field name="MD_PERSONALNAME">gndo:personalName</field>
+						<field name="MD_PREFIX">gndo:prefix</field>
+						<field name="MD_COUNTING">gndo:counting</field>
+						<field name="MD_NAMEADDITION">gndo:nameAddition</field>
+						<field name="MD_EPITHET">gndo:epithetGenericNameTitleOrTerritory</field>
+						<field name="MD_TYPE">@type</field>
+						<field name="MD_LANGUAGE">@xml:lang</field>
+						<field name="MD_SCRIPT">@script</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_PREFERREDNAME>
+
+		<MD_VARIANTNAME>
+			<list>
+				<item>
+					<xpath>gndo:variantName</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="PERSON">
+						<field name="MD_VALUE">normalize-space(substring(concat(gndo:personalName, ' ', gndo:surname, substring(', ', 1, 2 * (gndo:surname and gndo:forename)), gndo:forename, ' ', gndo:prefix, ' ', gndo:counting), 1, 100000 * (gndo:surname or gndo:forename or gndo:personalName)))</field>
+						<field name="MD_VALUE">normalize-space(substring(concat(gndo:title, substring(' : ', 1, 3 * boolean(gndo:subtitle)), gndo:subtitle, ' ', gndo:counting), 1, 100000 * boolean(gndo:title)))</field>
+						<field name="MD_VALUE">normalize-space(concat(self::*[not(gndo:surname or gndo:forename or gndo:personalName or gndo:title)]/text()[1], ' ', self::*[not(gndo:surname or gndo:forename or gndo:personalName or gndo:title)]/gndo:counting, ' ', self::*[not(gndo:surname or gndo:forename or gndo:personalName or gndo:title)]/text()[2]))</field>
+						<field name="MD_MAINTITLE">gndo:title</field>
+						<field name="MD_SUBTITLE">gndo:subtitle</field>
+						<field name="MD_LASTNAME">gndo:surname</field>
+						<field name="MD_FIRSTNAME">gndo:forename</field>
+						<field name="MD_PERSONALNAME">gndo:personalName</field>
+						<field name="MD_PREFIX">gndo:prefix</field>
+						<field name="MD_COUNTING">gndo:counting</field>
+						<field name="MD_NAMEADDITION">gndo:nameAddition</field>
+						<field name="MD_EPITHET">gndo:epithetGenericNameTitleOrTerritory</field>
+						<!-- GND code, e.g. 'nafr' = former name -->
+						<field name="MD_CODE">@gndo:code</field>
+						<field name="MD_LANGUAGE">@xml:lang</field>
+						<field name="MD_SCRIPT">@script</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_VARIANTNAME>
+
+		<!-- Dates of birth/death: ISO date, else ISO interval notBefore/notAfter (e.g. '1984/1985'), else the text -->
+		<MD_DATEOFBIRTH>
+			<list>
+				<item>
+					<xpath>normalize-space(concat(gndo:dateOfBirth[not(@alternative='true')][1]/@iso-date, substring(concat(gndo:dateOfBirth[not(@alternative='true')][1]/@iso-notBefore, '/', gndo:dateOfBirth[not(@alternative='true')][1]/@iso-notAfter), 1, 100 * (not(gndo:dateOfBirth[not(@alternative='true')][1]/@iso-date) and (gndo:dateOfBirth[not(@alternative='true')][1]/@iso-notBefore or gndo:dateOfBirth[not(@alternative='true')][1]/@iso-notAfter))), substring(gndo:dateOfBirth[not(@alternative='true')][1], 1, 100000 * not(gndo:dateOfBirth[not(@alternative='true')][1]/@iso-date or gndo:dateOfBirth[not(@alternative='true')][1]/@iso-notBefore or gndo:dateOfBirth[not(@alternative='true')][1]/@iso-notAfter))))</xpath>
+					<addToDefault>true</addToDefault>
+					<addSortField>true</addSortField>
+				</item>
+			</list>
+		</MD_DATEOFBIRTH>
+
+		<MD_DATEOFBIRTH_ALTERNATIVE>
+			<list>
+				<item>
+					<xpath>normalize-space(concat(gndo:dateOfBirth[@alternative='true'][1]/@iso-date, substring(concat(gndo:dateOfBirth[@alternative='true'][1]/@iso-notBefore, '/', gndo:dateOfBirth[@alternative='true'][1]/@iso-notAfter), 1, 100 * (not(gndo:dateOfBirth[@alternative='true'][1]/@iso-date) and (gndo:dateOfBirth[@alternative='true'][1]/@iso-notBefore or gndo:dateOfBirth[@alternative='true'][1]/@iso-notAfter))), substring(gndo:dateOfBirth[@alternative='true'][1], 1, 100000 * not(gndo:dateOfBirth[@alternative='true'][1]/@iso-date or gndo:dateOfBirth[@alternative='true'][1]/@iso-notBefore or gndo:dateOfBirth[@alternative='true'][1]/@iso-notAfter))))</xpath>
+					<addToDefault>true</addToDefault>
+				</item>
+			</list>
+		</MD_DATEOFBIRTH_ALTERNATIVE>
+
+		<MD_DATEOFDEATH>
+			<list>
+				<item>
+					<xpath>normalize-space(concat(gndo:dateOfDeath[not(@alternative='true')][1]/@iso-date, substring(concat(gndo:dateOfDeath[not(@alternative='true')][1]/@iso-notBefore, '/', gndo:dateOfDeath[not(@alternative='true')][1]/@iso-notAfter), 1, 100 * (not(gndo:dateOfDeath[not(@alternative='true')][1]/@iso-date) and (gndo:dateOfDeath[not(@alternative='true')][1]/@iso-notBefore or gndo:dateOfDeath[not(@alternative='true')][1]/@iso-notAfter))), substring(gndo:dateOfDeath[not(@alternative='true')][1], 1, 100000 * not(gndo:dateOfDeath[not(@alternative='true')][1]/@iso-date or gndo:dateOfDeath[not(@alternative='true')][1]/@iso-notBefore or gndo:dateOfDeath[not(@alternative='true')][1]/@iso-notAfter))))</xpath>
+					<addToDefault>true</addToDefault>
+					<addSortField>true</addSortField>
+				</item>
+			</list>
+		</MD_DATEOFDEATH>
+
+		<MD_DATEOFDEATH_ALTERNATIVE>
+			<list>
+				<item>
+					<xpath>normalize-space(concat(gndo:dateOfDeath[@alternative='true'][1]/@iso-date, substring(concat(gndo:dateOfDeath[@alternative='true'][1]/@iso-notBefore, '/', gndo:dateOfDeath[@alternative='true'][1]/@iso-notAfter), 1, 100 * (not(gndo:dateOfDeath[@alternative='true'][1]/@iso-date) and (gndo:dateOfDeath[@alternative='true'][1]/@iso-notBefore or gndo:dateOfDeath[@alternative='true'][1]/@iso-notAfter))), substring(gndo:dateOfDeath[@alternative='true'][1], 1, 100000 * not(gndo:dateOfDeath[@alternative='true'][1]/@iso-date or gndo:dateOfDeath[@alternative='true'][1]/@iso-notBefore or gndo:dateOfDeath[@alternative='true'][1]/@iso-notAfter))))</xpath>
+					<addToDefault>true</addToDefault>
+				</item>
+			</list>
+		</MD_DATEOFDEATH_ALTERNATIVE>
+
+		<!-- gndo:date: dated event, meaning in exml:note (e.g. 'Ausbürgerung') -->
+		<MD_EVENTDATE>
+			<list>
+				<item>
+					<xpath>gndo:date</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="EVENT">
+						<field name="MD_VALUE">normalize-space(exml:label | self::*[not(exml:label)])</field>
+						<field name="MD_DATE">@iso-date</field>
+						<field name="MD_DATESTART">@iso-from</field>
+						<field name="MD_DATEEND">@iso-to</field>
+						<field name="MD_NOTE">exml:note</field>
+						<field name="MD_CODE">@gndo:code</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_EVENTDATE>
+
+		<MD_PLACEOFBIRTH>
+			<list>
+				<item>
+					<xpath>gndo:placeOfBirth</xpath>
+					<addToDefault>true</addToDefault>
+					<addSortField>true</addSortField>
+					<groupEntity type="LOCATION">
+						<field name="MD_VALUE">normalize-space(exml:label | self::*[not(exml:label)])</field>
+						<field name="MD_NOTE">exml:note</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_PLACEOFBIRTH>
+
+		<MD_PLACEOFDEATH>
+			<list>
+				<item>
+					<xpath>gndo:placeOfDeath</xpath>
+					<addToDefault>true</addToDefault>
+					<addSortField>true</addSortField>
+					<groupEntity type="LOCATION">
+						<field name="MD_VALUE">normalize-space(exml:label | self::*[not(exml:label)])</field>
+						<field name="MD_NOTE">exml:note</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_PLACEOFDEATH>
+
+		<MD_PLACEOFACTIVITY>
+			<list>
+				<item>
+					<xpath>gndo:placeOfActivity</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="LOCATION">
+						<field name="MD_VALUE">normalize-space(exml:label | self::*[not(exml:label)])</field>
+						<field name="MD_DATE">@iso-date</field>
+						<field name="MD_DATESTART">@iso-from</field>
+						<field name="MD_DATEEND">@iso-to</field>
+						<field name="MD_NOTE">exml:note</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_PLACEOFACTIVITY>
+
+
+		<MD_PERIODOFACTIVITY>
+			<list>
+				<item>
+					<xpath>gndo:periodOfActivity</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="OTHER">
+						<field name="MD_VALUE">normalize-space(exml:label | self::*[not(exml:label)])</field>
+						<field name="MD_DATESTART">@iso-from</field>
+						<field name="MD_DATEEND">@iso-to</field>
+						<field name="MD_NOTE">exml:note</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_PERIODOFACTIVITY>
+
+		<MD_AFFILIATION>
+			<list>
+				<item>
+					<xpath>gndo:affiliation</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="CORPORATION">
+						<field name="MD_VALUE">normalize-space(exml:label | self::*[not(exml:label)])</field>
+						<field name="MD_NOTE">exml:note</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_AFFILIATION>
+
+		<MD_FIELDOFSTUDY>
+			<list>
+				<item>
+					<xpath>gndo:fieldOfStudy</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="SUBJECT">
+						<field name="MD_VALUE">normalize-space(exml:label | self::*[not(exml:label)])</field>
+						<field name="MD_NOTE">exml:note</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_FIELDOFSTUDY>
+
+		<MD_PLAYEDINSTRUMENT>
+			<list>
+				<item>
+					<xpath>gndo:playedInstrument</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="OTHER">
+						<field name="MD_VALUE">normalize-space(exml:label | self::*[not(exml:label)])</field>
+						<field name="MD_NOTE">exml:note</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_PLAYEDINSTRUMENT>
+
+		<!-- Related persons: family members, acquaintances and generic relations -->
+		<MD_RELATEDPERSON>
+			<list>
+				<item>
+					<xpath>gndo:familialRelationship | gndo:acquaintanceshipOrFriendship | gndo:relatesTo</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="RELATIONSHIP">
+						<!-- Name parts (familialRelationship etc.), exml:label or plain text (relatesTo) -->
+						<field name="MD_VALUE">normalize-space(concat(gndo:personalName, ' ', gndo:surname, substring(', ', 1, 2 * (gndo:surname and gndo:forename)), gndo:forename, ' ', gndo:prefix, ' ', gndo:counting))</field>
+						<field name="MD_VALUE">normalize-space(exml:label)</field>
+						<field name="MD_VALUE">normalize-space(self::*[not(*)])</field>
+						<field name="MD_LASTNAME">gndo:surname</field>
+						<field name="MD_FIRSTNAME">gndo:forename</field>
+						<!-- Relationship type, e.g. 'familialRelationship' -->
+						<field name="MD_RELATIONSHIPTYPE">local-name()</field>
+						<!-- Role, e.g. 'Mutter' -->
+						<field name="MD_NOTE">exml:note</field>
+						<field name="MD_CODE">@gndo:code</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_RELATEDPERSON>
+
+		<MD_PUBLICATION>
+			<list>
+				<item>
+					<xpath>gndo:publication</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="OTHER">
+						<field name="MD_VALUE">normalize-space(exml:title | self::*[not(exml:title)])</field>
+						<field name="MD_DATE">exml:date</field>
+						<field name="MD_NOTE">exml:note</field>
+						<!-- Usually a DNB title URI, not a GND authority record -->
+						<field name="MD_URI">@gndo:ref | @ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_PUBLICATION>
+
+		<MD_PSEUDONYM>
+			<list>
+				<item>
+					<xpath>gndo:pseudonym</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="PERSON">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_PSEUDONYM>
+
+		<MD_ACADEMICDEGREE>
+			<list>
+				<item>
+					<xpath>gndo:academicDegree</xpath>
+					<addToDefault>true</addToDefault>
+				</item>
+			</list>
+		</MD_ACADEMICDEGREE>
+
+		<MD_TITLEOFNOBILITY>
+			<list>
+				<item>
+					<xpath>gndo:titleOfNobility</xpath>
+					<addToDefault>true</addToDefault>
+				</item>
+			</list>
+		</MD_TITLEOFNOBILITY>
+
+		<MD_FUNCTIONORROLE>
+			<list>
+				<item>
+					<xpath>gndo:functionOrRole</xpath>
+					<addToDefault>true</addToDefault>
+				</item>
+			</list>
+		</MD_FUNCTIONORROLE>
+
+
+
+		<!-- ISO 639-2 code from @gndo:term (e.g. '.../iso639-2/deu') or @gndo:code (e.g. 'fre'), else the text -->
+		<MD_LANGUAGECODE>
+			<list>
+				<item>
+					<xpath>gndo:languageCode/@gndo:term | gndo:languageCode/@gndo:code | gndo:languageCode[not(@gndo:term or @gndo:code)]</xpath>
+					<addToDefault>false</addToDefault>
+					<replace regex="^.*[#/]"></replace>
+				</item>
+			</list>
+		</MD_LANGUAGECODE>
+
+		<MD_GNDSUBJECTCATEGORY>
+			<list>
+				<item>
+					<xpath>gndo:gndSubjectCategory</xpath>
+					<addToDefault>false</addToDefault>
+				</item>
+			</list>
+		</MD_GNDSUBJECTCATEGORY>
+
+		<!-- Code from @gndo:term, e.g. '9.5p'; several URIs in one attribute become one space-separated value -->
+		<MD_GNDSUBJECTCATEGORY_CODE>
+			<list>
+				<item>
+					<xpath>gndo:gndSubjectCategory/@gndo:term</xpath>
+					<addToDefault>false</addToDefault>
+					<replace regex="[^ ]*#"></replace>
+				</item>
+			</list>
+		</MD_GNDSUBJECTCATEGORY_CODE>
+
+		<!-- Code from @gndo:term, e.g. 'male'; several URIs in one attribute become one space-separated value -->
+		<MD_SEX_CODE>
+			<list>
+				<item>
+					<xpath>gndo:gender/@gndo:term</xpath>
+					<addToDefault>false</addToDefault>
+					<replace regex="[^ ]*#"></replace>
+				</item>
+			</list>
+		</MD_SEX_CODE>
+
+		<!-- Code only, e.g. 'XA-DE' ('ZZ' = unknown) -->
+		<MD_GEOGRAPHICAREACODE>
+			<list>
+				<item>
+					<xpath>gndo:geographicAreaCode/@gndo:term</xpath>
+					<addToDefault>false</addToDefault>
+					<replace regex="^.*#"></replace>
+				</item>
+			</list>
+		</MD_GEOGRAPHICAREACODE>
+
+		<MD_SAMEAS>
+			<list>
+				<item>
+					<xpath>owl:sameAs</xpath>
+					<addToDefault>false</addToDefault>
+				</item>
+			</list>
+		</MD_SAMEAS>
+
+		<MD_HOMEPAGE>
+			<list>
+				<item>
+					<xpath>foaf:page</xpath>
+					<xpath>gndo:homepage</xpath>
+					<addToDefault>false</addToDefault>
+				</item>
+			</list>
+		</MD_HOMEPAGE>
+
+		<!-- Internal notes (gndo:type="internal") must not be indexed -->
+		<MD_NOTE>
+			<list>
+				<item>
+					<xpath>skos:note[not(@gndo:type='internal')]</xpath>
+					<addToDefault>true</addToDefault>
+				</item>
+			</list>
+		</MD_NOTE>
+
+		<MD_SOURCE>
+			<list>
+				<item>
+					<xpath>exml:source</xpath>
+					<addToDefault>false</addToDefault>
+					<groupEntity type="OTHER">
+						<field name="MD_VALUE">normalize-space(exml:title | self::*[not(exml:title)])</field>
+						<field name="MD_URL">@url</field>
+						<field name="MD_NOTE">exml:note</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_SOURCE>
+
+		<!-- ===== entityXML: corporate bodies, places, works, events, subject headings, expressions, manifestations ===== -->
+
+		<MD_GNDIDENTIFIER>
+			<list>
+				<item>
+					<xpath>gndo:gndIdentifier</xpath>
+					<addToDefault>false</addToDefault>
+				</item>
+			</list>
+		</MD_GNDIDENTIFIER>
+
+		<!-- GND identifier of a possible duplicate (element name as in the spec) -->
+		<MD_GNDIDENTIFIER_DUPLICATE>
+			<list>
+				<item>
+					<xpath>exml:dublicateGndIdentifier</xpath>
+					<addToDefault>false</addToDefault>
+				</item>
+			</list>
+		</MD_GNDIDENTIFIER_DUPLICATE>
+
+		<MD_IMAGE>
+			<list>
+				<item>
+					<xpath>exml:img/@src</xpath>
+					<addToDefault>false</addToDefault>
+				</item>
+			</list>
+		</MD_IMAGE>
+
+		<MD_WEBRESOURCE>
+			<list>
+				<item>
+					<xpath>exml:ref[not(@target)] | exml:ref/@target</xpath>
+					<addToDefault>false</addToDefault>
+				</item>
+			</list>
+		</MD_WEBRESOURCE>
+
+		<MD_ABBREVIATEDNAME>
+			<list>
+				<item>
+					<xpath>gndo:abbreviatedName</xpath>
+					<addToDefault>true</addToDefault>
+				</item>
+			</list>
+		</MD_ABBREVIATEDNAME>
+
+		<MD_TEMPORARYNAME>
+			<list>
+				<item>
+					<xpath>gndo:temporaryName</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="OTHER">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_TEMPORARYNAME>
+
+		<MD_BROADERTERM>
+			<list>
+				<item>
+					<xpath>gndo:broaderTerm</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="SUBJECT">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="MD_TYPE">@gndo:type</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_BROADERTERM>
+
+		<MD_NARROWERTERM>
+			<list>
+				<item>
+					<xpath>gndo:narrowerTerm</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="SUBJECT">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="MD_TYPE">@gndo:type</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_NARROWERTERM>
+
+		<!-- Preceding corporate body, place or subject heading -->
+		<MD_PREDECESSOR>
+			<list>
+				<item>
+					<xpath>gndo:precedingCorporateBody | gndo:precedingPlaceOrGeographicName | gndo:precedingSubjectHeading</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="OTHER">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="MD_RELATIONSHIPTYPE">local-name()</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_PREDECESSOR>
+
+		<!-- Succeeding corporate body, place or subject heading -->
+		<MD_SUCCESSOR>
+			<list>
+				<item>
+					<xpath>gndo:succeedingCorporateBody | gndo:succeedingPlaceOrGeographicName | gndo:succeedingSubjectHeading</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="OTHER">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="MD_RELATIONSHIPTYPE">local-name()</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_SUCCESSOR>
+
+		<MD_PLACEOFBUSINESS>
+			<list>
+				<item>
+					<xpath>gndo:placeOfBusiness</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="LOCATION">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_PLACEOFBUSINESS>
+
+		<!-- Place where an event took place or where a place is located -->
+		<MD_PLACE>
+			<list>
+				<item>
+					<xpath>gndo:place</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="LOCATION">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_PLACE>
+
+		<MD_HIERARCHICALSUPERIORPLACE>
+			<list>
+				<item>
+					<xpath>gndo:hierarchicalSuperiorOfPlaceOrGeographicName</xpath>
+					<addToDefault>true</addToDefault>
+				</item>
+			</list>
+		</MD_HIERARCHICALSUPERIORPLACE>
+
+		<!-- Dates: MD_VALUE is the text, else the ISO date (range) -->
+		<MD_DATEOFESTABLISHMENT>
+			<list>
+				<item>
+					<xpath>gndo:dateOfEstablishment</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="OTHER">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="MD_VALUE">normalize-space(substring(@iso-date, 1, 100 * not(normalize-space(.))))</field>
+						<field name="MD_VALUE">normalize-space(substring(concat(@iso-notBefore, substring('/', 1, number(boolean(@iso-notAfter))), @iso-notAfter), 1, 100 * (not(normalize-space(.)) and not(@iso-date))))</field>
+						<field name="MD_DATE">@iso-date</field>
+						<field name="MD_DATESTART">@iso-notBefore</field>
+						<field name="MD_DATEEND">@iso-notAfter</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_DATEOFESTABLISHMENT>
+
+		<MD_DATEOFTERMINATION>
+			<list>
+				<item>
+					<xpath>gndo:dateOfTermination</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="OTHER">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="MD_VALUE">normalize-space(substring(@iso-date, 1, 100 * not(normalize-space(.))))</field>
+						<field name="MD_VALUE">normalize-space(substring(concat(@iso-notBefore, substring('/', 1, number(boolean(@iso-notAfter))), @iso-notAfter), 1, 100 * (not(normalize-space(.)) and not(@iso-date))))</field>
+						<field name="MD_DATE">@iso-date</field>
+						<field name="MD_DATESTART">@iso-notBefore</field>
+						<field name="MD_DATEEND">@iso-notAfter</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_DATEOFTERMINATION>
+
+		<MD_DATEOFESTABLISHMENTANDTERMINATION>
+			<list>
+				<item>
+					<xpath>gndo:dateOfEstablishmentAndTermination</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="OTHER">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="MD_VALUE">normalize-space(substring(concat(@iso-from, substring('/', 1, number(boolean(@iso-to))), @iso-to), 1, 100 * not(normalize-space(.))))</field>
+						<field name="MD_DATESTART">@iso-from</field>
+						<field name="MD_DATEEND">@iso-to</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_DATEOFESTABLISHMENTANDTERMINATION>
+
+		<MD_DATEOFPUBLICATION>
+			<list>
+				<item>
+					<xpath>gndo:dateOfPublication</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="OTHER">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="MD_VALUE">normalize-space(substring(@iso-date, 1, 100 * not(normalize-space(.))))</field>
+						<field name="MD_VALUE">normalize-space(substring(concat(@iso-notBefore, substring('/', 1, number(boolean(@iso-notAfter))), @iso-notAfter), 1, 100 * (not(normalize-space(.)) and not(@iso-date))))</field>
+						<field name="MD_DATE">@iso-date</field>
+						<field name="MD_DATESTART">@iso-notBefore</field>
+						<field name="MD_DATEEND">@iso-notAfter</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_DATEOFPUBLICATION>
+
+		<MD_DATEOFCONFERENCEOREVENT>
+			<list>
+				<item>
+					<xpath>gndo:dateOfConferenceOrEvent</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="OTHER">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="MD_VALUE">normalize-space(substring(concat(@iso-from, substring('/', 1, number(boolean(@iso-to))), @iso-to), 1, 100 * not(normalize-space(.))))</field>
+						<field name="MD_DATESTART">@iso-from</field>
+						<field name="MD_DATEEND">@iso-to</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_DATEOFCONFERENCEOREVENT>
+
+		<MD_FORMOFWORK>
+			<list>
+				<item>
+					<xpath>gndo:formOfWorkAndExpression</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="OTHER">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_FORMOFWORK>
+
+		<!-- Related works; MD_RELATIONSHIPTYPE: relatedWork, accordingWork or literarySource -->
+		<MD_RELATEDWORK>
+			<list>
+				<item>
+					<xpath>gndo:relatedWork | gndo:accordingWork | gndo:literarySource</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="OTHER">
+						<field name="MD_VALUE">normalize-space(exml:label | self::*[not(exml:label)])</field>
+						<field name="MD_NOTE">exml:note</field>
+						<field name="MD_RELATIONSHIPTYPE">local-name()</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_RELATEDWORK>
+
+		<MD_ORGANIZERORHOST>
+			<list>
+				<item>
+					<xpath>gndo:organizerOrHost</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="CORPORATION">
+						<field name="MD_VALUE">normalize-space(exml:label | self::*[not(exml:label)])</field>
+						<field name="MD_NOTE">exml:note</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_ORGANIZERORHOST>
+
+		<MD_EXHIBITOR>
+			<list>
+				<item>
+					<xpath>gndo:exhibitor</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="CORPORATION">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_EXHIBITOR>
+
+		<MD_INVENTOR>
+			<list>
+				<item>
+					<xpath>gndo:inventor</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="PERSON">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_INVENTOR>
+
+		<!-- Work realized by an expression -->
+		<MD_REALIZATIONOF>
+			<list>
+				<item>
+					<xpath>exml:realizationOf</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="OTHER">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_REALIZATIONOF>
+
+		<!-- Expression embodied by a manifestation -->
+		<MD_EMBODIMENTOF>
+			<list>
+				<item>
+					<xpath>exml:embodimentOf</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="OTHER">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_EMBODIMENTOF>
+
+		<!-- Work instantiated by a manifestation -->
+		<MD_INSTANCEOF>
+			<list>
+				<item>
+					<xpath>bf:instanceOf</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="OTHER">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_INSTANCEOF>
 
     </fields>
  

@@ -117,7 +117,7 @@ public class MetsIndexer extends Indexer {
             { DataRepository.PARAM_MEDIA, DataRepository.PARAM_FULLTEXT, DataRepository.PARAM_FULLTEXTCROWD, DataRepository.PARAM_ABBYY,
                     DataRepository.PARAM_TEIWC, DataRepository.PARAM_ALTO, DataRepository.PARAM_ALTOCROWD, DataRepository.PARAM_MIX,
                     DataRepository.PARAM_UGC, DataRepository.PARAM_CMS, DataRepository.PARAM_TEIMETADATA, DataRepository.PARAM_ANNOTATIONS,
-                    DataRepository.PARAM_MEI };
+                    DataRepository.PARAM_MEI, DataRepository.PARAM_TRANSCRIPT, DataRepository.PARAM_VTT };
 
     protected static final String XPATH_DMDSEC = "/mets:mets/mets:dmdSec[@ID='"; //NOSONAR XPath, not URI
     public static final String XPATH_FILE = "mets:file";
@@ -321,6 +321,7 @@ public class MetsIndexer extends Indexer {
      * @should set access conditions correctly
      * @should write cms page texts into index
      * @should write shape metadata correctly
+     * @should add time marks of mapped time areas to docstructs
      * @should keep volume count up to date in anchor
      * @should read datecreated from mets with correct time zone
      * @should not add dateupdated if value already exists
@@ -599,6 +600,7 @@ public class MetsIndexer extends Indexer {
             }
 
             // Create group documents if this record is part of a group and no doc exists for that group yet
+            addGroupThumbnailsFromFileGroups(indexObj, xp);
             addGroupDocs(indexObj, writeStrategy);
 
             // If this is a NEW volume, its anchor gained a volume: flag the anchor for deferred, coalesced
@@ -800,6 +802,38 @@ public class MetsIndexer extends Indexer {
     }
 
     /**
+     * Adds a <code>THUMBNAIL_&lt;GROUPSUFFIX&gt;</code> field for each group of the given record whose image is contained in the dedicated file
+     * group <code>&lt;GROUPSUFFIX&gt;-TEASER</code> (e.g. "PODCAST-TEASER" for <code>GROUPID_PODCAST</code>). Since group documents have no
+     * media folder of their own, a local file is referenced as <code>&lt;record PI&gt;/&lt;file name&gt;</code>, i.e. in the media folder of
+     * this record. Any existing value of that field (e.g. a configured image URL) is replaced. {@link #addGroupDocs(IndexObject, ISolrWriteStrategy)}
+     * then moves the field to the group document as THUMBNAIL.
+     *
+     * @param indexObj Top level index object of the record
+     * @param xp
+     * @should add thumbnail from group teaser file group
+     * @should replace configured group thumbnail
+     * @should not add thumbnail if file group missing
+     */
+    static void addGroupThumbnailsFromFileGroups(IndexObject indexObj, JDomXP xp) {
+        if (indexObj == null || xp == null || StringUtils.isEmpty(indexObj.getPi())) {
+            return;
+        }
+
+        for (String groupIdField : indexObj.getGroupIds().keySet()) {
+            String groupSuffix = groupIdField.replace(SolrConstants.PREFIX_GROUPID, "");
+            String[] thumb = getThumbnailFromDedicatedFileGroup(xp, groupSuffix + "-TEASER");
+            if (thumb == null) {
+                continue;
+            }
+            String thumbnailField = SolrConstants.THUMBNAIL + "_" + groupSuffix;
+            String value = thumb[0].startsWith("https://") || thumb[0].startsWith("http://") ? thumb[0] : indexObj.getPi() + "/" + thumb[0];
+            indexObj.getLuceneFields().removeIf(field -> thumbnailField.equals(field.getField()));
+            indexObj.addToLucene(thumbnailField, value);
+            logger.debug("Using image from file group '{}-TEASER' as group thumbnail: {}", groupSuffix, value);
+        }
+    }
+
+    /**
      *
      * @param xp
      * @param filegroup
@@ -822,6 +856,21 @@ public class MetsIndexer extends Indexer {
     }
 
     /**
+     * Returns the IDs of all physical page elements in the physical structMap (no shapes), in document order.
+     *
+     * @return List of distinct page PHYSIDs; empty list if none found
+     * @should return all page ids
+     */
+    List<String> getAllPagePhysIds() {
+        List<String> ret = xp.evaluateToStringList(PhysicalDocumentBuilder.buildPagesXpathExpresson() + "/@ID", null);
+        if (ret == null) {
+            return Collections.emptyList();
+        }
+
+        return new ArrayList<>(new LinkedHashSet<>(ret));
+    }
+
+    /**
      * Generates thumbnail info fields for the given docstruct. Also generates page docs mapped to this docstruct. <code>IndexObj.topstructPi</code>
      * must be set before calling this method.
      * 
@@ -834,6 +883,8 @@ public class MetsIndexer extends Indexer {
      * @return {@link LuceneField}
      * @throws IndexerException -
      * @throws FatalIndexerException
+     * @should treat top element as mapped to all pages if no pages mapped to it
+     * @should not apply all pages fallback to non top elements
      */
     private List<LuceneField> mapPagesToDocstruct(IndexObject indexObj, final IndexObject parentIndexObject, boolean isWork,
             ISolrWriteStrategy writeStrategy, int depth, String useFileGroup) throws IndexerException, FatalIndexerException {
@@ -844,12 +895,22 @@ public class MetsIndexer extends Indexer {
         // Determine all PHYSID mapped to the current LOGID
         String xpath = "/mets:mets/mets:structLink/mets:smLink[@xlink:from=\"" + indexObj.getLogId() + "\"]/@xlink:to";
         List<String> physIdList = xp.evaluateToStringList(xpath, null);
-        if (physIdList == null || physIdList.isEmpty()) {
+        boolean noPhysIdsMapped = physIdList == null || physIdList.isEmpty();
+        List<PhysicalElement> pages = noPhysIdsMapped ? new ArrayList<>() : writeStrategy.getPagesForPhysIdList(physIdList);
+        if (pages.isEmpty() && isWork) {
+            // Incomplete mapping (pages only mapped to sub-elements): treat the top element as mapped to all pages,
+            // so that it is indexed the same way as with a complete mapping
+            List<PhysicalElement> allPages = writeStrategy.getPagesForPhysIdList(getAllPagePhysIds());
+            if (!allPages.isEmpty()) {
+                logger.warn("No pages mapped to top element '{}' - treating it as mapped to all {} pages.", indexObj.getLogId(),
+                        allPages.size());
+                pages = allPages;
+            }
+        }
+        if (noPhysIdsMapped && pages.isEmpty()) {
             logger.warn("No pages mapped to '{}'.", indexObj.getLogId());
             return Collections.emptyList();
         }
-
-        List<PhysicalElement> pages = writeStrategy.getPagesForPhysIdList(physIdList);
         if (pages.isEmpty()) {
             logger.warn("No pages found for {}", indexObj.getLogId());
         }
@@ -1017,6 +1078,13 @@ public class MetsIndexer extends Indexer {
 
             // For shape page docs, create grouped metadata docs for their mapped docstruct
             if (DocType.SHAPE.name().equals(page.getDoc().getFieldValue(SolrConstants.DOCTYPE))) {
+                // Time marks of time-based areas (e.g. chapters of an audio file) go directly to the mapped docstruct
+                for (String timeField : new String[] { FIELD_TIME_START, FIELD_TIME_END }) {
+                    Object timeValue = page.getDoc().getFieldValue(timeField);
+                    if (timeValue != null) {
+                        ret.add(new LuceneField(timeField, String.valueOf(timeValue)));
+                    }
+                }
                 GroupedMetadata shapeGmd = new GroupedMetadata();
                 shapeGmd.getFields().add(new LuceneField(SolrConstants.METADATATYPE, DocType.SHAPE.name()));
                 shapeGmd.getFields().add(new LuceneField(SolrConstants.GROUPFIELD, String.valueOf(page.getDoc().getFieldValue(SolrConstants.IDDOC))));

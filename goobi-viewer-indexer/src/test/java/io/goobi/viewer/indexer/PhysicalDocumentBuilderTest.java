@@ -162,4 +162,63 @@ class PhysicalDocumentBuilderTest extends AbstractSolrEnabledTest {
         assertEquals("PHYS_0008", shapes.get(0).getDoc().getFieldValue(SolrConstants.PHYSID));
     }
 
+    /**
+     * @see PhysicalDocumentBuilder#getShapes(Integer,Element)
+     * @verifies add time start and end for time areas
+     */
+    @Test
+    void getShapes_shouldAddTimeStartAndEndForTimeAreas() throws Exception {
+        Namespace nsMets = SolrIndexerDaemon.getInstance().getConfiguration().getNamespaces().get("mets");
+        Element eleFptr = new Element("fptr", nsMets).setAttribute("FILEID", "FILE_0001_PRESENTATION");
+        Element eleSeq = new Element("seq", nsMets);
+        eleSeq.addContent(new Element("area", nsMets).setAttribute("ID", "PHYS_0002")
+                .setAttribute("BETYPE", "TIME")
+                .setAttribute("BEGIN", "00:00:00")
+                .setAttribute("END", "00:04:11"));
+        eleSeq.addContent(new Element("area", nsMets).setAttribute("ID", "PHYS_0003")
+                .setAttribute("BETYPE", "TIME")
+                .setAttribute("BEGIN", "00:04:11")
+                .setAttribute("END", "00:07:55"));
+        eleFptr.addContent(eleSeq);
+        new Element("div", nsMets).setAttribute("ID", "PHYS_0001").addContent(eleFptr);
+
+        List<PhysicalElement> shapes = createBuilder().getShapes(1, eleFptr);
+        assertEquals(2, shapes.size());
+        assertEquals("00:00:00", shapes.get(0).getDoc().getFieldValue(Indexer.FIELD_TIME_START));
+        assertEquals("00:04:11", shapes.get(0).getDoc().getFieldValue(Indexer.FIELD_TIME_END));
+        assertEquals("00:04:11", shapes.get(1).getDoc().getFieldValue(Indexer.FIELD_TIME_START));
+        assertEquals("00:07:55", shapes.get(1).getDoc().getFieldValue(Indexer.FIELD_TIME_END));
+    }
+
+    /**
+     * @see PhysicalDocumentBuilder#getShapes(Integer,Element)
+     * @verifies ignore begin and end for non time areas
+     */
+    @Test
+    void getShapes_shouldIgnoreBeginAndEndForNonTimeAreas() throws Exception {
+        Namespace nsMets = SolrIndexerDaemon.getInstance().getConfiguration().getNamespaces().get("mets");
+        Element eleFptr = new Element("fptr", nsMets).setAttribute("FILEID", "FILE_0001_PRESENTATION");
+        Element eleSeq = new Element("seq", nsMets);
+        eleSeq.addContent(new Element("area", nsMets).setAttribute("ID", "PHYS_0002")
+                .setAttribute("BETYPE", "BYTE")
+                .setAttribute("BEGIN", "0")
+                .setAttribute("END", "1024"));
+        eleSeq.addContent(new Element("area", nsMets).setAttribute("ID", "PHYS_0003").setAttribute("COORDS", "5,15,2464,971"));
+        eleFptr.addContent(eleSeq);
+        new Element("div", nsMets).setAttribute("ID", "PHYS_0001").addContent(eleFptr);
+
+        List<PhysicalElement> shapes = createBuilder().getShapes(1, eleFptr);
+        assertEquals(2, shapes.size());
+        for (PhysicalElement shape : shapes) {
+            Assertions.assertNull(shape.getDoc().getFieldValue(Indexer.FIELD_TIME_START));
+            Assertions.assertNull(shape.getDoc().getFieldValue(Indexer.FIELD_TIME_END));
+        }
+    }
+
+    private static PhysicalDocumentBuilder createBuilder() throws Exception {
+        Path metPath = Paths.get("src/test/resources/METS/kleiuniv_PPN517154005/kleiuniv_PPN517154005.xml").toAbsolutePath();
+        JDomXP xp = new JDomXP(JDomXP.readXmlFile(metPath.toAbsolutePath().toString()));
+        return new PhysicalDocumentBuilder(List.of("PRESENTATION"), Collections.emptyList(), Collections.emptyMap(), xp, null, null, DocType.PAGE);
+    }
+
 }

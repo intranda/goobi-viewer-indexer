@@ -63,6 +63,8 @@ public class DataRepository {
     public static final String PARAM_INDEXED_EAD = "indexedEad";
     /** Constant <code>PARAM_INDEXED_DENKXWEB="indexedDenkXweb"</code> */
     public static final String PARAM_INDEXED_DENKXWEB = "indexedDenkXweb";
+    /** Constant <code>PARAM_INDEXED_ENTITYXML="indexedEntityXml"</code> */
+    public static final String PARAM_INDEXED_ENTITYXML = "indexedEntityXml";
     /** Constant <code>PARAM_INDEXED_DC="indexedDC"</code> */
     public static final String PARAM_INDEXED_DUBLINCORE = "indexedDublinCore";
     /** Constant <code>PARAM_INDEXED_CMS="indexedCMS"</code> */
@@ -105,6 +107,10 @@ public class DataRepository {
     public static final String PARAM_ANNOTATIONS = "annotationFolder";
     /** Constant <code>PARAM_MEI="meiFolder"</code> */
     public static final String PARAM_MEI = "meiFolder";
+    /** Constant <code>PARAM_TRANSCRIPT="transcriptFolder"</code> */
+    public static final String PARAM_TRANSCRIPT = "transcriptFolder";
+    /** Constant <code>PARAM_VTT="vttFolder"</code> */
+    public static final String PARAM_VTT = "vttFolder";
 
     /**
      * Data folder params handled by {@link #copyAndDeleteAllDataFolders(String, Map, Map, List)}, in copy order. Crowdsourcing ALTO and
@@ -112,7 +118,7 @@ public class DataRepository {
      */
     private static final List<String> COPIED_DATA_FOLDER_PARAMS = List.of(PARAM_ALTO, PARAM_ALTOCROWD, PARAM_FULLTEXT, PARAM_FULLTEXTCROWD,
             PARAM_CMDI, PARAM_TEIMETADATA, PARAM_TEIWC, PARAM_ABBYY, PARAM_MIX, PARAM_PAGEPDF, PARAM_SOURCE, PARAM_UGC, PARAM_CMS,
-            PARAM_ANNOTATIONS, PARAM_DOWNLOAD_IMAGES_TRIGGER, PARAM_MEI);
+            PARAM_ANNOTATIONS, PARAM_DOWNLOAD_IMAGES_TRIGGER, PARAM_MEI, PARAM_TRANSCRIPT, PARAM_VTT);
 
     /**
      * Data folder params that hold full-text content (ALTO, plain text, ABBYY, TEI word coordinates and their crowdsourcing variants). Used when
@@ -184,6 +190,7 @@ public class DataRepository {
         checkAndCreateDataSubdir(PARAM_INDEXED_LIDO, createFolders);
         checkAndCreateDataSubdir(PARAM_INDEXED_EAD, createFolders);
         checkAndCreateDataSubdir(PARAM_INDEXED_DENKXWEB, createFolders);
+        checkAndCreateDataSubdir(PARAM_INDEXED_ENTITYXML, createFolders);
         checkAndCreateDataSubdir(PARAM_INDEXED_DUBLINCORE, createFolders);
         checkAndCreateDataSubdir(PARAM_INDEXED_CMS, createFolders);
         checkAndCreateDataSubdir(PARAM_INDEXED_STATISTICS, createFolders);
@@ -203,6 +210,8 @@ public class DataRepository {
         checkAndCreateDataSubdir(PARAM_CMS, createFolders);
         checkAndCreateDataSubdir(PARAM_ANNOTATIONS, createFolders);
         checkAndCreateDataSubdir(PARAM_MEI, createFolders);
+        checkAndCreateDataSubdir(PARAM_TRANSCRIPT, createFolders);
+        checkAndCreateDataSubdir(PARAM_VTT, createFolders);
 
         if (Files.exists(rootDir)) {
             valid = true;
@@ -277,7 +286,7 @@ public class DataRepository {
         String config = SolrIndexerDaemon.getInstance().getConfiguration().getConfiguration(dataDirName);
         if (StringUtils.isEmpty(config)) {
             switch (dataDirName) {
-                case PARAM_INDEXED_METS, PARAM_INDEXED_LIDO, PARAM_INDEXED_EAD, PARAM_INDEXED_DENKXWEB:
+                case PARAM_INDEXED_METS, PARAM_INDEXED_LIDO, PARAM_INDEXED_EAD, PARAM_INDEXED_DENKXWEB, PARAM_INDEXED_ENTITYXML:
                 case PARAM_INDEXED_DUBLINCORE, PARAM_INDEXED_CMS, PARAM_INDEXED_STATISTICS:
                     return;
                 default:
@@ -319,6 +328,8 @@ public class DataRepository {
      * @should delete CMS folder correctly
      * @should delete annotations folder correctly
      * @should delete MEI folder correctly
+     * @should delete transcript folder correctly
+     * @should delete VTT folder correctly
      */
     public void deleteDataFoldersForRecord(String baseFileName) {
         deleteFolder(Paths.get(getDir(PARAM_ALTO).toAbsolutePath().toString(), baseFileName));
@@ -337,6 +348,8 @@ public class DataRepository {
         deleteFolder(Paths.get(getDir(PARAM_CMS).toAbsolutePath().toString(), baseFileName));
         deleteFolder(Paths.get(getDir(PARAM_ANNOTATIONS).toAbsolutePath().toString(), baseFileName));
         deleteFolder(Paths.get(getDir(PARAM_MEI).toAbsolutePath().toString(), baseFileName));
+        deleteFolder(Paths.get(getDir(PARAM_TRANSCRIPT).toAbsolutePath().toString(), baseFileName));
+        deleteFolder(Paths.get(getDir(PARAM_VTT).toAbsolutePath().toString(), baseFileName));
     }
 
     /**
@@ -391,6 +404,8 @@ public class DataRepository {
         logger.info("Data repository '{}' contains {} EAD records.", path, eadRecords);
         int denkxwebRecords = countFiles(getDir(PARAM_INDEXED_DENKXWEB));
         logger.info("Data repository '{}' contains {} DenkXweb records.", path, denkxwebRecords);
+        int entityXmlRecords = countFiles(getDir(PARAM_INDEXED_ENTITYXML));
+        logger.info("Data repository '{}' contains {} entityXML records.", path, entityXmlRecords);
         int dcRecords = countFiles(getDir(PARAM_INDEXED_DUBLINCORE));
         logger.info("Data repository '{}' contains {} Dublin Core records.", path, dcRecords);
         int cmsRecords = countFiles(getDir(PARAM_INDEXED_CMS));
@@ -398,7 +413,7 @@ public class DataRepository {
         int statisticsRecords = countFiles(getDir(PARAM_INDEXED_STATISTICS));
         logger.info("Data repository '{}' contains {} usage statistics records.", path, statisticsRecords);
 
-        return metsRecords + lidoRecords + eadRecords + denkxwebRecords + dcRecords + cmsRecords;
+        return metsRecords + lidoRecords + eadRecords + denkxwebRecords + entityXmlRecords + dcRecords + cmsRecords;
     }
 
     /**
@@ -451,6 +466,8 @@ public class DataRepository {
         moveDataFolderToRepository(toRepository, pi, PARAM_CMS);
         moveDataFolderToRepository(toRepository, pi, PARAM_ANNOTATIONS);
         moveDataFolderToRepository(toRepository, pi, PARAM_MEI);
+        moveDataFolderToRepository(toRepository, pi, PARAM_TRANSCRIPT);
+        moveDataFolderToRepository(toRepository, pi, PARAM_VTT);
 
         // METS
         if (getDir(PARAM_INDEXED_METS) != null) {
@@ -497,6 +514,18 @@ public class DataRepository {
                     logger.info("Deleted old repository DenkXweb file: {}", oldRecordFile.toAbsolutePath());
                 } catch (IOException e) {
                     logger.error("Could not delete old repository DenkXweb file: {}", oldRecordFile.toAbsolutePath());
+                }
+            }
+        }
+        // ENTITYXML
+        if (getDir(PARAM_INDEXED_ENTITYXML) != null) {
+            Path oldRecordFile = Paths.get(getDir(PARAM_INDEXED_ENTITYXML).toAbsolutePath().toString(), pi + ".xml");
+            if (Files.isRegularFile(oldRecordFile)) {
+                try {
+                    Files.delete(oldRecordFile);
+                    logger.info("Deleted old repository entityXML file: {}", oldRecordFile.toAbsolutePath());
+                } catch (IOException e) {
+                    logger.error("Could not delete old repository entityXML file: {}", oldRecordFile.toAbsolutePath());
                 }
             }
         }
@@ -588,6 +617,8 @@ public class DataRepository {
      * @should delete annotations folder correctly
      * @should delete download images trigger folder correctly
      * @should delete MEI folder correctly
+     * @should delete transcript folder correctly
+     * @should delete VTT folder correctly
      */
     public static void deleteDataFoldersFromHotfolder(Map<String, Path> dataFolders, Map<String, Boolean> reindexSettings) {
         deleteDataFolder(dataFolders, reindexSettings, DataRepository.PARAM_ALTO);
@@ -607,6 +638,8 @@ public class DataRepository {
         deleteDataFolder(dataFolders, reindexSettings, DataRepository.PARAM_ANNOTATIONS);
         deleteDataFolder(dataFolders, reindexSettings, DataRepository.PARAM_DOWNLOAD_IMAGES_TRIGGER);
         deleteDataFolder(dataFolders, reindexSettings, DataRepository.PARAM_MEI);
+        deleteDataFolder(dataFolders, reindexSettings, DataRepository.PARAM_TRANSCRIPT);
+        deleteDataFolder(dataFolders, reindexSettings, DataRepository.PARAM_VTT);
     }
 
     /**
@@ -638,6 +671,7 @@ public class DataRepository {
      * @param dataRepositories a {@link java.util.List} object.
      * @return Number of copied files per data folder param (only folders with copied files), in copy order
      * @throws java.io.IOException
+     * @should move transcript and VTT folders to repository
      * @should return number of copied files per data folder
      */
     public Map<String, Integer> copyAndDeleteAllDataFolders(String pi, Map<String, Path> dataFolders, Map<String, Boolean> reindexSettings,

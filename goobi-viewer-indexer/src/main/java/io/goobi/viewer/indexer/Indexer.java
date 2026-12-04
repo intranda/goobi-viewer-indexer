@@ -142,12 +142,18 @@ public abstract class Indexer {
     protected static final String FIELD_PHYSID_PARENT = "PHYSID_PARENT";
     protected static final String FIELD_SHAPE = "MD_SHAPE";
     protected static final String FIELD_TEXT = "MD_TEXT";
+    /** Start time of a time-based mets:area (e.g. a chapter of an audio file), as given in its BEGIN attribute. */
+    protected static final String FIELD_TIME_START = "MD_TIME_START";
+    /** End time of a time-based mets:area (e.g. a chapter of an audio file), as given in its END attribute. */
+    protected static final String FIELD_TIME_END = "MD_TIME_END";
     protected static final String LOG_ADDED_FULLTEXT_FROM_REGULAR_ALTO = "Added FULLTEXT from regular ALTO for page {}";
 
     static final String FOLDER_SUFFIX_ALTOCROWD = "_altocrowd";
     static final String FOLDER_SUFFIX_DOWNLOADIMAGES = "_downloadimages";
     static final String FOLDER_SUFFIX_MEDIA = "_media";
     static final String FOLDER_SUFFIX_TXTCROWD = "_txtcrowd";
+    static final String FOLDER_SUFFIX_TRANSCRIPT = "_transcript";
+    static final String FOLDER_SUFFIX_VTT = "_vtt";
 
     /**
      * Suffixes of all data folders that may accompany a record file in the hotfolder ({@code <fileNameRoot><suffix>}). Resolving these
@@ -155,7 +161,7 @@ public abstract class Indexer {
      */
     public static final List<String> DATA_FOLDER_SUFFIXES = List.of("_tif", FOLDER_SUFFIX_MEDIA, "_txt", FOLDER_SUFFIX_TXTCROWD, "_wc", "_alto",
             "_neralto", FOLDER_SUFFIX_ALTOCROWD, "_xml", "_pdf", "_mix", "_src", "_ugc", "_cms", "_mei", "_tei", "_annotations",
-            FOLDER_SUFFIX_DOWNLOADIMAGES);
+            FOLDER_SUFFIX_TRANSCRIPT, FOLDER_SUFFIX_VTT, FOLDER_SUFFIX_DOWNLOADIMAGES);
 
     static final String LOG_COULD_NOT_BE_DELETED = "'{}' could not be deleted! Please delete it manually!";
     static final String LOG_FOUND_DATA_FOLDER = "Found data folder: {}";
@@ -1347,6 +1353,10 @@ public abstract class Indexer {
      * @param writeStrategy
      * @should add group id as anchor pi to certain docstructs
      * @should not add group doc if group id equals anchor pi
+     * @should add thumbnail field to group doc
+     * @should remove group thumbnail field from index object
+     * @should mark existing group docs with different iddoc for deletion
+     * @should add all values of multi valued fields to group doc
      */
     protected void addGroupDocs(IndexObject indexObj, ISolrWriteStrategy writeStrategy) {
         logger.trace("addGroupDocs");
@@ -1358,20 +1368,30 @@ public abstract class Indexer {
             String groupIdField = entry.getKey();
             logger.info("groupIdField: {}", groupIdField);
             String groupSuffix = groupIdField.replace(SolrConstants.PREFIX_GROUPID, "");
-            Map<String, String> moreMetadata = new HashMap<>();
+            Map<String, List<String>> moreMetadata = new HashMap<>();
             String titleField = "MD_TITLE_" + groupSuffix;
+            String thumbnailField = SolrConstants.THUMBNAIL + "_" + groupSuffix;
+            List<LuceneField> groupOnlyFields = new ArrayList<>();
             for (LuceneField field : indexObj.getLuceneFields()) {
-                if (field.getField().endsWith(groupSuffix) && !field.getField().startsWith(SolrConstants.PREFIX_GROUPID)
+                if (field.getValue() != null && field.getField().endsWith(groupSuffix) && !field.getField().startsWith(SolrConstants.PREFIX_GROUPID)
                         && !field.getField().startsWith("GROUPORDER_")) {
-                    if (titleField.equals(field.getField())) {
-                        moreMetadata.put(SolrConstants.LABEL, field.getValue());
+                    if (titleField.equals(field.getField()) && !moreMetadata.containsKey(SolrConstants.LABEL)) {
+                        moreMetadata.put(SolrConstants.LABEL, Collections.singletonList(field.getValue()));
                     }
-                    // Add any MD_*_GROUPSUFFIX field to the group doc
-                    moreMetadata.put(field.getField().replace("_" + groupSuffix, ""), field.getValue());
+                    if (thumbnailField.equals(field.getField())) {
+                        groupOnlyFields.add(field);
+                    }
+                    // Add all values of any MD_*_GROUPSUFFIX field to the group doc
+                    List<String> values = moreMetadata.computeIfAbsent(field.getField().replace("_" + groupSuffix, ""), k -> new ArrayList<>());
+                    if (!values.contains(field.getValue())) {
+                        values.add(field.getValue());
+                    }
                 }
             }
+            // THUMBNAIL_GROUPSUFFIX is meant for the group doc only and has no matching field in the Solr schema
+            indexObj.getLuceneFields().removeAll(groupOnlyFields);
             String docstructType = groupSuffix.toLowerCase();
-            moreMetadata.put(SolrConstants.DOCSTRCT, docstructType);
+            moreMetadata.put(SolrConstants.DOCSTRCT, Collections.singletonList(docstructType));
             if (indexObj.getAnchorPI() != null && indexObj.getAnchorPI().equals(entry.getValue())) {
                 // Avoid overwriting an actual anchor with a group if the identifier is identical
                 logger.info("Group ID equals Anchor PI '{}', skipping group doc...", indexObj.getAnchorPI());
@@ -1381,9 +1401,10 @@ public abstract class Indexer {
             if ("newspaper".equals(docstructType)) {
                 indexObj.setAnchorPI(entry.getValue());
             }
+            // Group docs from older versions (random IDDOCs, possibly duplicates) are deleted together with the previous instance of this record
             SolrInputDocument doc = SolrIndexerDaemon.getInstance()
                     .getSearchIndex()
-                    .checkAndCreateGroupDoc(groupIdField, indexObj.getGroupIds().get(groupIdField), moreMetadata, getNextIddoc());
+                    .checkAndCreateGroupDoc(groupIdField, indexObj.getGroupIds().get(groupIdField), moreMetadata, iddocsToDelete);
             if (doc != null) {
                 writeStrategy.addDoc(doc);
                 if (logger.isDebugEnabled()) {
@@ -2154,6 +2175,12 @@ public abstract class Indexer {
                     case "_annotations":
                         dataFolders.put(DataRepository.PARAM_ANNOTATIONS, path);
                         break;
+                    case FOLDER_SUFFIX_TRANSCRIPT:
+                        dataFolders.put(DataRepository.PARAM_TRANSCRIPT, path);
+                        break;
+                    case FOLDER_SUFFIX_VTT:
+                        dataFolders.put(DataRepository.PARAM_VTT, path);
+                        break;
                     case FOLDER_SUFFIX_DOWNLOADIMAGES:
                         dataFolders.put(DataRepository.PARAM_DOWNLOAD_IMAGES_TRIGGER, path);
                         break;
@@ -2223,6 +2250,12 @@ public abstract class Indexer {
         }
         if (dataFolders.get(DataRepository.PARAM_MEI) == null) {
             reindexSettings.put(DataRepository.PARAM_MEI, true);
+        }
+        if (dataFolders.get(DataRepository.PARAM_TRANSCRIPT) == null) {
+            reindexSettings.put(DataRepository.PARAM_TRANSCRIPT, true);
+        }
+        if (dataFolders.get(DataRepository.PARAM_VTT) == null) {
+            reindexSettings.put(DataRepository.PARAM_VTT, true);
         }
     }
 

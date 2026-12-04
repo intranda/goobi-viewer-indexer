@@ -50,6 +50,8 @@
 		<mixFolder>mix</mixFolder>
 		<cmsFolder>cms</cmsFolder>
         <meiFolder>mei</meiFolder>
+        <transcriptFolder>transcript</transcriptFolder>
+        <vttFolder>vtt</vttFolder>
 		<teiFolder>tei</teiFolder>
 		<cmdiFolder>cmdi</cmdiFolder>
 		
@@ -57,6 +59,7 @@
 		<indexedLido>indexed_lido</indexedLido>
         <indexedEad>indexed_ead</indexedEad>
 		<indexedDenkXweb>indexed_denkxweb</indexedDenkXweb>
+		<indexedEntityXml>indexed_entityxml</indexedEntityXml>
 		<indexedDublinCore>indexed_dublincore</indexedDublinCore>
         <indexedCMS>indexed_cms</indexedCMS>
 
@@ -67,6 +70,8 @@
 		<errorMets>target/viewer/error_mets/</errorMets>
 		<origLido>target/viewer/orig_lido/</origLido>
 		<origDenkXweb>target/viewer/orig_denkxweb/</origDenkXweb>
+		<!-- Optional: copies of original (multi-record) entityXML files -->
+		<origEntityXml>target/viewer/orig_entityxml/</origEntityXml>
 
 		<!-- Encoding that full-text files will be expected to have (default is 
 			'Cp1250'). -->
@@ -103,6 +108,13 @@
 			<list>
 			    <intranda>http://www.intranda.com/</intranda>
 			    <gml>http://www.opengis.net/gml/3.2</gml>
+			    <!-- Namespaces used in entityXML files (only needed if entityXML files are indexed; the entityXML namespace itself (exml) is built in) -->
+			    <gndo>https://d-nb.info/standards/elementset/gnd#</gndo>
+			    <foaf>http://xmlns.com/foaf/0.1/</foaf>
+			    <owl>http://www.w3.org/2002/07/owl#</owl>
+			    <geo>http://www.opengis.net/ont/geosparql#</geo>
+			    <wgs84>http://www.w3.org/2003/01/geo/wgs84_pos#</wgs84>
+			    <bf>http://id.loc.gov/ontologies/bibframe/</bf>
 			</list>
 		</namespaces>
 		
@@ -230,6 +242,16 @@
 			<pathologisches_Präparat>PathologicalSpecimen
 			</pathologisches_Präparat>
 			<Münze>Coin</Münze>
+			<!-- entityXML -->
+			<person>Person</person>
+			<corporateBody>CorporateBody</corporateBody>
+			<place>Place</place>
+			<work>Work</work>
+			<expression>Expression</expression>
+			<manifestation>Manifestation</manifestation>
+			<event>Event</event>
+			<subjectHeading>SubjectHeading</subjectHeading>
+			<entity>Entity</entity>
 		</list>
 	</docstructmapping>
 
@@ -356,6 +378,7 @@
                     <xpath>/mets:mets/@OBJID</xpath>
                     <xpath>lido:administrativeMetadata/lido:recordWrap/lido:recordID</xpath>
                     <xpath>//denkxweb:recId</xpath>
+                    <xpath>/exml:*/@xml:id</xpath>
                     <xpath>dc:identifier</xpath>
                     
 					<getnode>first</getnode>
@@ -477,6 +500,10 @@
                     <xpath>mets:xmlData/bib/record/datafield[@tag="245"]/subfield[@code="a"]</xpath>
                     <xpath>lido:descriptiveMetadata/lido:objectIdentificationWrap/lido:titleWrap/lido:titleSet/lido:appellationValue</xpath>
                     
+					<xpath>normalize-space(substring(concat(gndo:preferredName[1]/gndo:personalName, ' ', gndo:preferredName[1]/gndo:surname, substring(', ', 1, 2 * (gndo:preferredName[1]/gndo:surname and gndo:preferredName[1]/gndo:forename)), gndo:preferredName[1]/gndo:forename, ' ', gndo:preferredName[1]/gndo:prefix, ' ', gndo:preferredName[1]/gndo:counting), 1, 100000 * (gndo:preferredName[1]/gndo:surname or gndo:preferredName[1]/gndo:forename or gndo:preferredName[1]/gndo:personalName)))</xpath>
+					<xpath>normalize-space(substring(concat(gndo:preferredName[1]/gndo:title, substring(' : ', 1, 3 * boolean(gndo:preferredName[1]/gndo:subtitle)), gndo:preferredName[1]/gndo:subtitle, ' ', gndo:preferredName[1]/gndo:counting), 1, 100000 * boolean(gndo:preferredName[1]/gndo:title)))</xpath>
+					<xpath>normalize-space(concat(gndo:preferredName[1][not(gndo:surname or gndo:forename or gndo:personalName or gndo:title)]/text()[1], ' ', gndo:preferredName[1][not(gndo:surname or gndo:forename or gndo:personalName or gndo:title)]/gndo:counting, ' ', gndo:preferredName[1][not(gndo:surname or gndo:forename or gndo:personalName or gndo:title)]/text()[2]))</xpath>
+					<xpath>self::exml:*[not(gndo:preferredName)]/dc:title</xpath>
 					<addToDefault>true</addToDefault>
 					<addSortField>true</addSortField>
 					<replace string="&lt;ns&gt;"></replace>
@@ -690,6 +717,17 @@
                     <replace regex="^, "/>
                     <replace regex="^,$"/>
 				</item>
+				<!-- entityXML -->
+				<item>
+					<xpath>gndo:firstAuthor | gndo:author</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="PERSON">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="MD_ROLE">local-name()</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
 			</list>
 		</MD_AUTHOR>
 
@@ -709,6 +747,16 @@
 					<xpath>mets:xmlData/mods:mods/mods:name[@type="personal"][mods:role/mods:roleTerm="edt"[@authority='marcrelator'][@type='code']]/mods:displayForm</xpath>
 					<getnode>first</getnode>
 					<onefield>false</onefield>
+				</item>
+				<!-- entityXML -->
+				<item>
+					<xpath>gndo:editor</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="PERSON">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
 				</item>
 			</list>
 		</MD_EDITOR>
@@ -776,6 +824,17 @@
                     <getnode>first</getnode>
 					<onefield>false</onefield>
 					<addToDefault>true</addToDefault>
+				</item>
+				<!-- entityXML -->
+				<item>
+					<xpath>gndo:contributor</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="PERSON">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="MD_ROLE">@gndo:role</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
 				</item>
 			</list>
 		</MD_CONTRIBUTOR>
@@ -897,6 +956,16 @@
 					<addToDefault>true</addToDefault>
 					<addSortField>true</addSortField>
 					<addUntokenizedVersion>false</addUntokenizedVersion>
+				</item>
+				<!-- entityXML -->
+				<item>
+					<xpath>gndo:topic</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="SUBJECT">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
 				</item>
 			</list>
 		</MD_TOPIC>
@@ -1626,6 +1695,11 @@
 					<addToDefault>true</addToDefault>
 					<addUntokenizedVersion>true</addUntokenizedVersion>
 				</item>
+				<!-- entityXML -->
+				<item>
+					<xpath>gndo:gender</xpath>
+					<addToDefault>false</addToDefault>
+				</item>
 			</list>
 		</MD_SEX>
 
@@ -1724,6 +1798,831 @@
             </list>
         </MD_TECH_BASIC_IMAGE_INFO>
 		
+		<!-- ===== entityXML (GND entity exchange format, namespaces exml/gndo) ===== -->
+		<!-- NORM_URI: GND link (@gndo:ref), authority data is fetched; MD_URI: other links (@ref, e.g. GeoNames), not fetched -->
+
+		<MD_GNDURI>
+			<list>
+				<item>
+					<xpath>@gndo:uri</xpath>
+					<addToDefault>false</addToDefault>
+				</item>
+			</list>
+		</MD_GNDURI>
+
+		<!-- GND entity type of the record, e.g. 'LiteraryOrLegendaryCharacter' -->
+		<MD_ENTITYTYPE>
+			<list>
+				<item>
+					<xpath>@gndo:type</xpath>
+					<addToDefault>false</addToDefault>
+					<replace regex="^.*#"></replace>
+				</item>
+			</list>
+		</MD_ENTITYTYPE>
+
+		<MD_PREFERREDNAME>
+			<list>
+				<item>
+					<xpath>gndo:preferredName</xpath>
+					<addToDefault>true</addToDefault>
+					<addSortField>true</addSortField>
+					<groupEntity type="PERSON">
+						<field name="MD_VALUE">normalize-space(substring(concat(gndo:personalName, ' ', gndo:surname, substring(', ', 1, 2 * (gndo:surname and gndo:forename)), gndo:forename, ' ', gndo:prefix, ' ', gndo:counting), 1, 100000 * (gndo:surname or gndo:forename or gndo:personalName)))</field>
+						<field name="MD_VALUE">normalize-space(substring(concat(gndo:title, substring(' : ', 1, 3 * boolean(gndo:subtitle)), gndo:subtitle, ' ', gndo:counting), 1, 100000 * boolean(gndo:title)))</field>
+						<field name="MD_VALUE">normalize-space(concat(self::*[not(gndo:surname or gndo:forename or gndo:personalName or gndo:title)]/text()[1], ' ', self::*[not(gndo:surname or gndo:forename or gndo:personalName or gndo:title)]/gndo:counting, ' ', self::*[not(gndo:surname or gndo:forename or gndo:personalName or gndo:title)]/text()[2]))</field>
+						<field name="MD_MAINTITLE">gndo:title</field>
+						<field name="MD_SUBTITLE">gndo:subtitle</field>
+						<field name="MD_LASTNAME">gndo:surname</field>
+						<field name="MD_FIRSTNAME">gndo:forename</field>
+						<field name="MD_PERSONALNAME">gndo:personalName</field>
+						<field name="MD_PREFIX">gndo:prefix</field>
+						<field name="MD_COUNTING">gndo:counting</field>
+						<field name="MD_NAMEADDITION">gndo:nameAddition</field>
+						<field name="MD_EPITHET">gndo:epithetGenericNameTitleOrTerritory</field>
+						<field name="MD_TYPE">@type</field>
+						<field name="MD_LANGUAGE">@xml:lang</field>
+						<field name="MD_SCRIPT">@script</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_PREFERREDNAME>
+
+		<MD_VARIANTNAME>
+			<list>
+				<item>
+					<xpath>gndo:variantName</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="PERSON">
+						<field name="MD_VALUE">normalize-space(substring(concat(gndo:personalName, ' ', gndo:surname, substring(', ', 1, 2 * (gndo:surname and gndo:forename)), gndo:forename, ' ', gndo:prefix, ' ', gndo:counting), 1, 100000 * (gndo:surname or gndo:forename or gndo:personalName)))</field>
+						<field name="MD_VALUE">normalize-space(substring(concat(gndo:title, substring(' : ', 1, 3 * boolean(gndo:subtitle)), gndo:subtitle, ' ', gndo:counting), 1, 100000 * boolean(gndo:title)))</field>
+						<field name="MD_VALUE">normalize-space(concat(self::*[not(gndo:surname or gndo:forename or gndo:personalName or gndo:title)]/text()[1], ' ', self::*[not(gndo:surname or gndo:forename or gndo:personalName or gndo:title)]/gndo:counting, ' ', self::*[not(gndo:surname or gndo:forename or gndo:personalName or gndo:title)]/text()[2]))</field>
+						<field name="MD_MAINTITLE">gndo:title</field>
+						<field name="MD_SUBTITLE">gndo:subtitle</field>
+						<field name="MD_LASTNAME">gndo:surname</field>
+						<field name="MD_FIRSTNAME">gndo:forename</field>
+						<field name="MD_PERSONALNAME">gndo:personalName</field>
+						<field name="MD_PREFIX">gndo:prefix</field>
+						<field name="MD_COUNTING">gndo:counting</field>
+						<field name="MD_NAMEADDITION">gndo:nameAddition</field>
+						<field name="MD_EPITHET">gndo:epithetGenericNameTitleOrTerritory</field>
+						<!-- GND code, e.g. 'nafr' = former name -->
+						<field name="MD_CODE">@gndo:code</field>
+						<field name="MD_LANGUAGE">@xml:lang</field>
+						<field name="MD_SCRIPT">@script</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_VARIANTNAME>
+
+		<!-- Dates of birth/death: ISO date, else ISO interval notBefore/notAfter (e.g. '1984/1985'), else the text -->
+		<MD_DATEOFBIRTH>
+			<list>
+				<item>
+					<xpath>normalize-space(concat(gndo:dateOfBirth[not(@alternative='true')][1]/@iso-date, substring(concat(gndo:dateOfBirth[not(@alternative='true')][1]/@iso-notBefore, '/', gndo:dateOfBirth[not(@alternative='true')][1]/@iso-notAfter), 1, 100 * (not(gndo:dateOfBirth[not(@alternative='true')][1]/@iso-date) and (gndo:dateOfBirth[not(@alternative='true')][1]/@iso-notBefore or gndo:dateOfBirth[not(@alternative='true')][1]/@iso-notAfter))), substring(gndo:dateOfBirth[not(@alternative='true')][1], 1, 100000 * not(gndo:dateOfBirth[not(@alternative='true')][1]/@iso-date or gndo:dateOfBirth[not(@alternative='true')][1]/@iso-notBefore or gndo:dateOfBirth[not(@alternative='true')][1]/@iso-notAfter))))</xpath>
+					<addToDefault>true</addToDefault>
+					<addSortField>true</addSortField>
+				</item>
+			</list>
+		</MD_DATEOFBIRTH>
+
+		<MD_DATEOFBIRTH_ALTERNATIVE>
+			<list>
+				<item>
+					<xpath>normalize-space(concat(gndo:dateOfBirth[@alternative='true'][1]/@iso-date, substring(concat(gndo:dateOfBirth[@alternative='true'][1]/@iso-notBefore, '/', gndo:dateOfBirth[@alternative='true'][1]/@iso-notAfter), 1, 100 * (not(gndo:dateOfBirth[@alternative='true'][1]/@iso-date) and (gndo:dateOfBirth[@alternative='true'][1]/@iso-notBefore or gndo:dateOfBirth[@alternative='true'][1]/@iso-notAfter))), substring(gndo:dateOfBirth[@alternative='true'][1], 1, 100000 * not(gndo:dateOfBirth[@alternative='true'][1]/@iso-date or gndo:dateOfBirth[@alternative='true'][1]/@iso-notBefore or gndo:dateOfBirth[@alternative='true'][1]/@iso-notAfter))))</xpath>
+					<addToDefault>true</addToDefault>
+				</item>
+			</list>
+		</MD_DATEOFBIRTH_ALTERNATIVE>
+
+		<MD_DATEOFDEATH>
+			<list>
+				<item>
+					<xpath>normalize-space(concat(gndo:dateOfDeath[not(@alternative='true')][1]/@iso-date, substring(concat(gndo:dateOfDeath[not(@alternative='true')][1]/@iso-notBefore, '/', gndo:dateOfDeath[not(@alternative='true')][1]/@iso-notAfter), 1, 100 * (not(gndo:dateOfDeath[not(@alternative='true')][1]/@iso-date) and (gndo:dateOfDeath[not(@alternative='true')][1]/@iso-notBefore or gndo:dateOfDeath[not(@alternative='true')][1]/@iso-notAfter))), substring(gndo:dateOfDeath[not(@alternative='true')][1], 1, 100000 * not(gndo:dateOfDeath[not(@alternative='true')][1]/@iso-date or gndo:dateOfDeath[not(@alternative='true')][1]/@iso-notBefore or gndo:dateOfDeath[not(@alternative='true')][1]/@iso-notAfter))))</xpath>
+					<addToDefault>true</addToDefault>
+					<addSortField>true</addSortField>
+				</item>
+			</list>
+		</MD_DATEOFDEATH>
+
+		<MD_DATEOFDEATH_ALTERNATIVE>
+			<list>
+				<item>
+					<xpath>normalize-space(concat(gndo:dateOfDeath[@alternative='true'][1]/@iso-date, substring(concat(gndo:dateOfDeath[@alternative='true'][1]/@iso-notBefore, '/', gndo:dateOfDeath[@alternative='true'][1]/@iso-notAfter), 1, 100 * (not(gndo:dateOfDeath[@alternative='true'][1]/@iso-date) and (gndo:dateOfDeath[@alternative='true'][1]/@iso-notBefore or gndo:dateOfDeath[@alternative='true'][1]/@iso-notAfter))), substring(gndo:dateOfDeath[@alternative='true'][1], 1, 100000 * not(gndo:dateOfDeath[@alternative='true'][1]/@iso-date or gndo:dateOfDeath[@alternative='true'][1]/@iso-notBefore or gndo:dateOfDeath[@alternative='true'][1]/@iso-notAfter))))</xpath>
+					<addToDefault>true</addToDefault>
+				</item>
+			</list>
+		</MD_DATEOFDEATH_ALTERNATIVE>
+
+		<!-- gndo:date: dated event, meaning in exml:note (e.g. 'Ausbürgerung') -->
+		<MD_EVENTDATE>
+			<list>
+				<item>
+					<xpath>gndo:date</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="EVENT">
+						<field name="MD_VALUE">normalize-space(exml:label | self::*[not(exml:label)])</field>
+						<field name="MD_DATE">@iso-date</field>
+						<field name="MD_DATESTART">@iso-from</field>
+						<field name="MD_DATEEND">@iso-to</field>
+						<field name="MD_NOTE">exml:note</field>
+						<field name="MD_CODE">@gndo:code</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_EVENTDATE>
+
+		<MD_PLACEOFBIRTH>
+			<list>
+				<item>
+					<xpath>gndo:placeOfBirth</xpath>
+					<addToDefault>true</addToDefault>
+					<addSortField>true</addSortField>
+					<groupEntity type="LOCATION">
+						<field name="MD_VALUE">normalize-space(exml:label | self::*[not(exml:label)])</field>
+						<field name="MD_NOTE">exml:note</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_PLACEOFBIRTH>
+
+		<MD_PLACEOFDEATH>
+			<list>
+				<item>
+					<xpath>gndo:placeOfDeath</xpath>
+					<addToDefault>true</addToDefault>
+					<addSortField>true</addSortField>
+					<groupEntity type="LOCATION">
+						<field name="MD_VALUE">normalize-space(exml:label | self::*[not(exml:label)])</field>
+						<field name="MD_NOTE">exml:note</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_PLACEOFDEATH>
+
+		<MD_PLACEOFACTIVITY>
+			<list>
+				<item>
+					<xpath>gndo:placeOfActivity</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="LOCATION">
+						<field name="MD_VALUE">normalize-space(exml:label | self::*[not(exml:label)])</field>
+						<field name="MD_DATE">@iso-date</field>
+						<field name="MD_DATESTART">@iso-from</field>
+						<field name="MD_DATEEND">@iso-to</field>
+						<field name="MD_NOTE">exml:note</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_PLACEOFACTIVITY>
+
+		<MD_OCCUPATION>
+			<list>
+				<item>
+					<xpath>gndo:professionOrOccupation</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="OTHER">
+						<field name="MD_VALUE">normalize-space(exml:label | self::*[not(exml:label)])</field>
+						<!-- 'significant' = main profession -->
+						<field name="MD_TYPE">@gndo:type</field>
+						<field name="MD_NOTE">exml:note</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_OCCUPATION>
+
+		<MD_PERIODOFACTIVITY>
+			<list>
+				<item>
+					<xpath>gndo:periodOfActivity</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="OTHER">
+						<field name="MD_VALUE">normalize-space(exml:label | self::*[not(exml:label)])</field>
+						<field name="MD_DATESTART">@iso-from</field>
+						<field name="MD_DATEEND">@iso-to</field>
+						<field name="MD_NOTE">exml:note</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_PERIODOFACTIVITY>
+
+		<MD_AFFILIATION>
+			<list>
+				<item>
+					<xpath>gndo:affiliation</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="CORPORATION">
+						<field name="MD_VALUE">normalize-space(exml:label | self::*[not(exml:label)])</field>
+						<field name="MD_NOTE">exml:note</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_AFFILIATION>
+
+		<MD_FIELDOFSTUDY>
+			<list>
+				<item>
+					<xpath>gndo:fieldOfStudy</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="SUBJECT">
+						<field name="MD_VALUE">normalize-space(exml:label | self::*[not(exml:label)])</field>
+						<field name="MD_NOTE">exml:note</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_FIELDOFSTUDY>
+
+		<MD_PLAYEDINSTRUMENT>
+			<list>
+				<item>
+					<xpath>gndo:playedInstrument</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="OTHER">
+						<field name="MD_VALUE">normalize-space(exml:label | self::*[not(exml:label)])</field>
+						<field name="MD_NOTE">exml:note</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_PLAYEDINSTRUMENT>
+
+		<!-- Related persons: family members, acquaintances and generic relations -->
+		<MD_RELATEDPERSON>
+			<list>
+				<item>
+					<xpath>gndo:familialRelationship | gndo:acquaintanceshipOrFriendship | gndo:relatesTo</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="RELATIONSHIP">
+						<!-- Name parts (familialRelationship etc.), exml:label or plain text (relatesTo) -->
+						<field name="MD_VALUE">normalize-space(concat(gndo:personalName, ' ', gndo:surname, substring(', ', 1, 2 * (gndo:surname and gndo:forename)), gndo:forename, ' ', gndo:prefix, ' ', gndo:counting))</field>
+						<field name="MD_VALUE">normalize-space(exml:label)</field>
+						<field name="MD_VALUE">normalize-space(self::*[not(*)])</field>
+						<field name="MD_LASTNAME">gndo:surname</field>
+						<field name="MD_FIRSTNAME">gndo:forename</field>
+						<!-- Relationship type, e.g. 'familialRelationship' -->
+						<field name="MD_RELATIONSHIPTYPE">local-name()</field>
+						<!-- Role, e.g. 'Mutter' -->
+						<field name="MD_NOTE">exml:note</field>
+						<field name="MD_CODE">@gndo:code</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_RELATEDPERSON>
+
+		<MD_PUBLICATION>
+			<list>
+				<item>
+					<xpath>gndo:publication</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="OTHER">
+						<field name="MD_VALUE">normalize-space(exml:title | self::*[not(exml:title)])</field>
+						<field name="MD_DATE">exml:date</field>
+						<field name="MD_NOTE">exml:note</field>
+						<!-- Usually a DNB title URI, not a GND authority record -->
+						<field name="MD_URI">@gndo:ref | @ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_PUBLICATION>
+
+		<MD_PSEUDONYM>
+			<list>
+				<item>
+					<xpath>gndo:pseudonym</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="PERSON">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_PSEUDONYM>
+
+		<MD_ACADEMICDEGREE>
+			<list>
+				<item>
+					<xpath>gndo:academicDegree</xpath>
+					<addToDefault>true</addToDefault>
+				</item>
+			</list>
+		</MD_ACADEMICDEGREE>
+
+		<MD_TITLEOFNOBILITY>
+			<list>
+				<item>
+					<xpath>gndo:titleOfNobility</xpath>
+					<addToDefault>true</addToDefault>
+				</item>
+			</list>
+		</MD_TITLEOFNOBILITY>
+
+		<MD_FUNCTIONORROLE>
+			<list>
+				<item>
+					<xpath>gndo:functionOrRole</xpath>
+					<addToDefault>true</addToDefault>
+				</item>
+			</list>
+		</MD_FUNCTIONORROLE>
+
+
+		<MD_BIOGRAPHICALINFORMATION>
+			<list>
+				<item>
+					<xpath>gndo:biographicalOrHistoricalInformation</xpath>
+					<addToDefault>true</addToDefault>
+				</item>
+			</list>
+		</MD_BIOGRAPHICALINFORMATION>
+
+		<!-- ISO 639-2 code from @gndo:term (e.g. '.../iso639-2/deu') or @gndo:code (e.g. 'fre'), else the text -->
+		<MD_LANGUAGECODE>
+			<list>
+				<item>
+					<xpath>gndo:languageCode/@gndo:term | gndo:languageCode/@gndo:code | gndo:languageCode[not(@gndo:term or @gndo:code)]</xpath>
+					<addToDefault>false</addToDefault>
+					<replace regex="^.*[#/]"></replace>
+				</item>
+			</list>
+		</MD_LANGUAGECODE>
+
+		<MD_GNDSUBJECTCATEGORY>
+			<list>
+				<item>
+					<xpath>gndo:gndSubjectCategory</xpath>
+					<addToDefault>false</addToDefault>
+				</item>
+			</list>
+		</MD_GNDSUBJECTCATEGORY>
+
+		<!-- Code from @gndo:term, e.g. '9.5p'; several URIs in one attribute become one space-separated value -->
+		<MD_GNDSUBJECTCATEGORY_CODE>
+			<list>
+				<item>
+					<xpath>gndo:gndSubjectCategory/@gndo:term</xpath>
+					<addToDefault>false</addToDefault>
+					<replace regex="[^ ]*#"></replace>
+				</item>
+			</list>
+		</MD_GNDSUBJECTCATEGORY_CODE>
+
+		<!-- Code from @gndo:term, e.g. 'male'; several URIs in one attribute become one space-separated value -->
+		<MD_SEX_CODE>
+			<list>
+				<item>
+					<xpath>gndo:gender/@gndo:term</xpath>
+					<addToDefault>false</addToDefault>
+					<replace regex="[^ ]*#"></replace>
+				</item>
+			</list>
+		</MD_SEX_CODE>
+
+		<!-- Code only, e.g. 'XA-DE' ('ZZ' = unknown) -->
+		<MD_GEOGRAPHICAREACODE>
+			<list>
+				<item>
+					<xpath>gndo:geographicAreaCode/@gndo:term</xpath>
+					<addToDefault>false</addToDefault>
+					<replace regex="^.*#"></replace>
+				</item>
+			</list>
+		</MD_GEOGRAPHICAREACODE>
+
+		<MD_SAMEAS>
+			<list>
+				<item>
+					<xpath>owl:sameAs</xpath>
+					<addToDefault>false</addToDefault>
+				</item>
+			</list>
+		</MD_SAMEAS>
+
+		<MD_HOMEPAGE>
+			<list>
+				<item>
+					<xpath>foaf:page</xpath>
+					<xpath>gndo:homepage</xpath>
+					<addToDefault>false</addToDefault>
+				</item>
+			</list>
+		</MD_HOMEPAGE>
+
+		<!-- Internal notes (gndo:type="internal") must not be indexed -->
+		<MD_NOTE>
+			<list>
+				<item>
+					<xpath>skos:note[not(@gndo:type='internal')]</xpath>
+					<addToDefault>true</addToDefault>
+				</item>
+			</list>
+		</MD_NOTE>
+
+		<MD_SOURCE>
+			<list>
+				<item>
+					<xpath>exml:source</xpath>
+					<addToDefault>false</addToDefault>
+					<groupEntity type="OTHER">
+						<field name="MD_VALUE">normalize-space(exml:title | self::*[not(exml:title)])</field>
+						<field name="MD_URL">@url</field>
+						<field name="MD_NOTE">exml:note</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_SOURCE>
+
+		<!-- ===== entityXML: corporate bodies, places, works, events, subject headings, expressions, manifestations ===== -->
+
+		<MD_GNDIDENTIFIER>
+			<list>
+				<item>
+					<xpath>gndo:gndIdentifier</xpath>
+					<addToDefault>false</addToDefault>
+				</item>
+			</list>
+		</MD_GNDIDENTIFIER>
+
+		<!-- GND identifier of a possible duplicate (element name as in the spec) -->
+		<MD_GNDIDENTIFIER_DUPLICATE>
+			<list>
+				<item>
+					<xpath>exml:dublicateGndIdentifier</xpath>
+					<addToDefault>false</addToDefault>
+				</item>
+			</list>
+		</MD_GNDIDENTIFIER_DUPLICATE>
+
+		<MD_IMAGE>
+			<list>
+				<item>
+					<xpath>exml:img/@src</xpath>
+					<addToDefault>false</addToDefault>
+				</item>
+			</list>
+		</MD_IMAGE>
+
+		<MD_WEBRESOURCE>
+			<list>
+				<item>
+					<xpath>exml:ref[not(@target)] | exml:ref/@target</xpath>
+					<addToDefault>false</addToDefault>
+				</item>
+			</list>
+		</MD_WEBRESOURCE>
+
+		<MD_ABBREVIATEDNAME>
+			<list>
+				<item>
+					<xpath>gndo:abbreviatedName</xpath>
+					<addToDefault>true</addToDefault>
+				</item>
+			</list>
+		</MD_ABBREVIATEDNAME>
+
+		<MD_TEMPORARYNAME>
+			<list>
+				<item>
+					<xpath>gndo:temporaryName</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="OTHER">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_TEMPORARYNAME>
+
+		<MD_BROADERTERM>
+			<list>
+				<item>
+					<xpath>gndo:broaderTerm</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="SUBJECT">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="MD_TYPE">@gndo:type</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_BROADERTERM>
+
+		<MD_NARROWERTERM>
+			<list>
+				<item>
+					<xpath>gndo:narrowerTerm</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="SUBJECT">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="MD_TYPE">@gndo:type</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_NARROWERTERM>
+
+		<!-- Preceding corporate body, place or subject heading -->
+		<MD_PREDECESSOR>
+			<list>
+				<item>
+					<xpath>gndo:precedingCorporateBody | gndo:precedingPlaceOrGeographicName | gndo:precedingSubjectHeading</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="OTHER">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="MD_RELATIONSHIPTYPE">local-name()</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_PREDECESSOR>
+
+		<!-- Succeeding corporate body, place or subject heading -->
+		<MD_SUCCESSOR>
+			<list>
+				<item>
+					<xpath>gndo:succeedingCorporateBody | gndo:succeedingPlaceOrGeographicName | gndo:succeedingSubjectHeading</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="OTHER">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="MD_RELATIONSHIPTYPE">local-name()</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_SUCCESSOR>
+
+		<MD_PLACEOFBUSINESS>
+			<list>
+				<item>
+					<xpath>gndo:placeOfBusiness</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="LOCATION">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_PLACEOFBUSINESS>
+
+		<!-- Place where an event took place or where a place is located -->
+		<MD_PLACE>
+			<list>
+				<item>
+					<xpath>gndo:place</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="LOCATION">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_PLACE>
+
+		<MD_HIERARCHICALSUPERIORPLACE>
+			<list>
+				<item>
+					<xpath>gndo:hierarchicalSuperiorOfPlaceOrGeographicName</xpath>
+					<addToDefault>true</addToDefault>
+				</item>
+			</list>
+		</MD_HIERARCHICALSUPERIORPLACE>
+
+		<!-- Dates: MD_VALUE is the text, else the ISO date (range) -->
+		<MD_DATEOFESTABLISHMENT>
+			<list>
+				<item>
+					<xpath>gndo:dateOfEstablishment</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="OTHER">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="MD_VALUE">normalize-space(substring(@iso-date, 1, 100 * not(normalize-space(.))))</field>
+						<field name="MD_VALUE">normalize-space(substring(concat(@iso-notBefore, substring('/', 1, number(boolean(@iso-notAfter))), @iso-notAfter), 1, 100 * (not(normalize-space(.)) and not(@iso-date))))</field>
+						<field name="MD_DATE">@iso-date</field>
+						<field name="MD_DATESTART">@iso-notBefore</field>
+						<field name="MD_DATEEND">@iso-notAfter</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_DATEOFESTABLISHMENT>
+
+		<MD_DATEOFTERMINATION>
+			<list>
+				<item>
+					<xpath>gndo:dateOfTermination</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="OTHER">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="MD_VALUE">normalize-space(substring(@iso-date, 1, 100 * not(normalize-space(.))))</field>
+						<field name="MD_VALUE">normalize-space(substring(concat(@iso-notBefore, substring('/', 1, number(boolean(@iso-notAfter))), @iso-notAfter), 1, 100 * (not(normalize-space(.)) and not(@iso-date))))</field>
+						<field name="MD_DATE">@iso-date</field>
+						<field name="MD_DATESTART">@iso-notBefore</field>
+						<field name="MD_DATEEND">@iso-notAfter</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_DATEOFTERMINATION>
+
+		<MD_DATEOFESTABLISHMENTANDTERMINATION>
+			<list>
+				<item>
+					<xpath>gndo:dateOfEstablishmentAndTermination</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="OTHER">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="MD_VALUE">normalize-space(substring(concat(@iso-from, substring('/', 1, number(boolean(@iso-to))), @iso-to), 1, 100 * not(normalize-space(.))))</field>
+						<field name="MD_DATESTART">@iso-from</field>
+						<field name="MD_DATEEND">@iso-to</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_DATEOFESTABLISHMENTANDTERMINATION>
+
+		<MD_DATEOFPUBLICATION>
+			<list>
+				<item>
+					<xpath>gndo:dateOfPublication</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="OTHER">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="MD_VALUE">normalize-space(substring(@iso-date, 1, 100 * not(normalize-space(.))))</field>
+						<field name="MD_VALUE">normalize-space(substring(concat(@iso-notBefore, substring('/', 1, number(boolean(@iso-notAfter))), @iso-notAfter), 1, 100 * (not(normalize-space(.)) and not(@iso-date))))</field>
+						<field name="MD_DATE">@iso-date</field>
+						<field name="MD_DATESTART">@iso-notBefore</field>
+						<field name="MD_DATEEND">@iso-notAfter</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_DATEOFPUBLICATION>
+
+		<MD_DATEOFCONFERENCEOREVENT>
+			<list>
+				<item>
+					<xpath>gndo:dateOfConferenceOrEvent</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="OTHER">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="MD_VALUE">normalize-space(substring(concat(@iso-from, substring('/', 1, number(boolean(@iso-to))), @iso-to), 1, 100 * not(normalize-space(.))))</field>
+						<field name="MD_DATESTART">@iso-from</field>
+						<field name="MD_DATEEND">@iso-to</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_DATEOFCONFERENCEOREVENT>
+
+		<MD_FORMOFWORK>
+			<list>
+				<item>
+					<xpath>gndo:formOfWorkAndExpression</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="OTHER">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_FORMOFWORK>
+
+		<!-- Related works; MD_RELATIONSHIPTYPE: relatedWork, accordingWork or literarySource -->
+		<MD_RELATEDWORK>
+			<list>
+				<item>
+					<xpath>gndo:relatedWork | gndo:accordingWork | gndo:literarySource</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="OTHER">
+						<field name="MD_VALUE">normalize-space(exml:label | self::*[not(exml:label)])</field>
+						<field name="MD_NOTE">exml:note</field>
+						<field name="MD_RELATIONSHIPTYPE">local-name()</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_RELATEDWORK>
+
+		<MD_ORGANIZERORHOST>
+			<list>
+				<item>
+					<xpath>gndo:organizerOrHost</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="CORPORATION">
+						<field name="MD_VALUE">normalize-space(exml:label | self::*[not(exml:label)])</field>
+						<field name="MD_NOTE">exml:note</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_ORGANIZERORHOST>
+
+		<MD_EXHIBITOR>
+			<list>
+				<item>
+					<xpath>gndo:exhibitor</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="CORPORATION">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_EXHIBITOR>
+
+		<MD_INVENTOR>
+			<list>
+				<item>
+					<xpath>gndo:inventor</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="PERSON">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_INVENTOR>
+
+		<!-- Work realized by an expression -->
+		<MD_REALIZATIONOF>
+			<list>
+				<item>
+					<xpath>exml:realizationOf</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="OTHER">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_REALIZATIONOF>
+
+		<!-- Expression embodied by a manifestation -->
+		<MD_EMBODIMENTOF>
+			<list>
+				<item>
+					<xpath>exml:embodimentOf</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="OTHER">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_EMBODIMENTOF>
+
+		<!-- Work instantiated by a manifestation -->
+		<MD_INSTANCEOF>
+			<list>
+				<item>
+					<xpath>bf:instanceOf</xpath>
+					<addToDefault>true</addToDefault>
+					<groupEntity type="OTHER">
+						<field name="MD_VALUE">normalize-space(self::*)</field>
+						<field name="NORM_URI">@gndo:ref</field>
+						<field name="MD_URI">@ref</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_INSTANCEOF>
+
+		<MD_GEOJSON_POINT>
+			<list>
+				<item>
+					<xpath>geo:hasGeometry</xpath>
+					<addToDefault>false</addToDefault>
+					<geoJSONSource separator=" / " addSearchField="true">mods:coordinates/point</geoJSONSource>
+					<groupEntity type="LOCATION">
+						<field name="MD_VALUE">concat(wgs84:long, " / ", wgs84:lat)</field>
+					</groupEntity>
+				</item>
+			</list>
+		</MD_GEOJSON_POINT>
+
 	</fields>
 
 </root>

@@ -25,6 +25,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -900,6 +901,10 @@ class IndexerTest extends AbstractSolrEnabledTest {
         assertTrue(
                 Files.isDirectory(Files
                         .createDirectory(Paths.get(hotfolder.getHotfolderPath().toString(), fileNameRoot + Indexer.FOLDER_SUFFIX_DOWNLOADIMAGES))));
+        assertTrue(Files.isDirectory(
+                Files.createDirectory(Paths.get(hotfolder.getHotfolderPath().toString(), fileNameRoot + Indexer.FOLDER_SUFFIX_TRANSCRIPT))));
+        assertTrue(Files.isDirectory(
+                Files.createDirectory(Paths.get(hotfolder.getHotfolderPath().toString(), fileNameRoot + Indexer.FOLDER_SUFFIX_VTT))));
 
         Map<String, Path> result = Indexer.checkDataFolders(hotfolder.getHotfolderPath(), fileNameRoot);
         assertNotNull(result);
@@ -918,6 +923,9 @@ class IndexerTest extends AbstractSolrEnabledTest {
         assertNotNull(result.get(DataRepository.PARAM_TEIMETADATA));
         assertNotNull(result.get(DataRepository.PARAM_ANNOTATIONS));
         assertNotNull(result.get(DataRepository.PARAM_DOWNLOAD_IMAGES_TRIGGER));
+        assertEquals(hotfolder.getHotfolderPath().resolve(fileNameRoot + Indexer.FOLDER_SUFFIX_TRANSCRIPT),
+                result.get(DataRepository.PARAM_TRANSCRIPT));
+        assertEquals(hotfolder.getHotfolderPath().resolve(fileNameRoot + Indexer.FOLDER_SUFFIX_VTT), result.get(DataRepository.PARAM_VTT));
     }
 
     /**
@@ -964,6 +972,8 @@ class IndexerTest extends AbstractSolrEnabledTest {
 
         Indexer.checkReindexSettings(Collections.emptyMap(), reindexSettings);
         assertTrue(reindexSettings.get(DataRepository.PARAM_MEDIA));
+        assertTrue(reindexSettings.get(DataRepository.PARAM_TRANSCRIPT));
+        assertTrue(reindexSettings.get(DataRepository.PARAM_VTT));
         assertTrue(reindexSettings.get(DataRepository.PARAM_FULLTEXT));
         assertTrue(reindexSettings.get(DataRepository.PARAM_FULLTEXTCROWD));
         assertTrue(reindexSettings.get(DataRepository.PARAM_TEIWC));
@@ -999,9 +1009,13 @@ class IndexerTest extends AbstractSolrEnabledTest {
         dataFolders.put(DataRepository.PARAM_CMS, p);
         dataFolders.put(DataRepository.PARAM_TEIMETADATA, p);
         dataFolders.put(DataRepository.PARAM_ANNOTATIONS, p);
+        dataFolders.put(DataRepository.PARAM_TRANSCRIPT, p);
+        dataFolders.put(DataRepository.PARAM_VTT, p);
 
         Indexer.checkReindexSettings(dataFolders, reindexSettings);
         assertNull(reindexSettings.get(DataRepository.PARAM_MEDIA));
+        assertNull(reindexSettings.get(DataRepository.PARAM_TRANSCRIPT));
+        assertNull(reindexSettings.get(DataRepository.PARAM_VTT));
         assertNull(reindexSettings.get(DataRepository.PARAM_FULLTEXT));
         assertNull(reindexSettings.get(DataRepository.PARAM_FULLTEXTCROWD));
         assertNull(reindexSettings.get(DataRepository.PARAM_TEIWC));
@@ -1099,6 +1113,105 @@ class IndexerTest extends AbstractSolrEnabledTest {
         indexer.addGroupDocs(indexObj, strategy);
         assertEquals("ID123", indexObj.getAnchorPI());
         assertEquals(0, ((LazySolrWriteStrategy) strategy).getDocsToAdd().size());
+    }
+
+    /**
+     * @throws IOException
+     * @see Indexer#addGroupDocs(IndexObject,ISolrWriteStrategy)
+     * @verifies add thumbnail field to group doc
+     */
+    @Test
+    void addGroupDocs_shouldAddThumbnailFieldToGroupDoc() throws IOException {
+        Indexer indexer = new MetsIndexer(hotfolder);
+        IndexObject indexObj = new IndexObject(UUID.randomUUID().toString());
+        indexObj.getGroupIds().put(SolrConstants.PREFIX_GROUPID + "PODCAST", "PODCAST123");
+        indexObj.addToLucene("MD_TITLE_PODCAST", "Podcast title");
+        indexObj.addToLucene("THUMBNAIL_PODCAST", "https://example.com/podcast.jpg");
+
+        ISolrWriteStrategy strategy = AbstractWriteStrategy.create(null, new HashMap<>(), hotfolder);
+        assertEquals(LazySolrWriteStrategy.class, strategy.getClass());
+
+        indexer.addGroupDocs(indexObj, strategy);
+        List<SolrInputDocument> docs = ((LazySolrWriteStrategy) strategy).getDocsToAdd();
+        assertEquals(1, docs.size());
+        assertEquals("PODCAST123", docs.get(0).getFieldValue(SolrConstants.PI));
+        assertEquals("Podcast title", docs.get(0).getFieldValue(SolrConstants.LABEL));
+        assertEquals("https://example.com/podcast.jpg", docs.get(0).getFieldValue(SolrConstants.THUMBNAIL));
+    }
+
+    /**
+     * @throws IOException
+     * @see Indexer#addGroupDocs(IndexObject,ISolrWriteStrategy)
+     * @verifies remove group thumbnail field from index object
+     */
+    @Test
+    void addGroupDocs_shouldRemoveGroupThumbnailFieldFromIndexObject() throws IOException {
+        Indexer indexer = new MetsIndexer(hotfolder);
+        IndexObject indexObj = new IndexObject(UUID.randomUUID().toString());
+        indexObj.getGroupIds().put(SolrConstants.PREFIX_GROUPID + "PODCAST", "PODCAST123");
+        indexObj.addToLucene(SolrConstants.THUMBNAIL, "episode.jpg");
+        indexObj.addToLucene("MD_TITLE_PODCAST", "Podcast title");
+        indexObj.addToLucene("THUMBNAIL_PODCAST", "https://example.com/podcast.jpg");
+
+        ISolrWriteStrategy strategy = AbstractWriteStrategy.create(null, new HashMap<>(), hotfolder);
+        indexer.addGroupDocs(indexObj, strategy);
+        assertNull(indexObj.getLuceneFieldWithName("THUMBNAIL_PODCAST"));
+        assertNotNull(indexObj.getLuceneFieldWithName("MD_TITLE_PODCAST"));
+        assertNotNull(indexObj.getLuceneFieldWithName(SolrConstants.THUMBNAIL));
+        assertEquals("episode.jpg", indexObj.getLuceneFieldWithName(SolrConstants.THUMBNAIL).getValue());
+    }
+
+    /**
+     * @see Indexer#addGroupDocs(IndexObject,ISolrWriteStrategy)
+     * @verifies mark existing group docs with different iddoc for deletion
+     */
+    @Test
+    void addGroupDocs_shouldMarkExistingGroupDocsWithDifferentIddocForDeletion() throws Exception {
+        // Group doc with a random IDDOC, as created by older versions
+        String oldIddoc = UUID.randomUUID().toString();
+        SolrInputDocument oldDoc = new SolrInputDocument();
+        oldDoc.setField(SolrConstants.IDDOC, oldIddoc);
+        oldDoc.setField(SolrConstants.DOCTYPE, SolrConstants.DocType.GROUP.name());
+        oldDoc.setField(SolrConstants.PI, "ID123");
+        oldDoc.setField(SolrConstants.PI_TOPSTRUCT, "ID123");
+        oldDoc.setField(SolrConstants.DATECREATED, 1000L);
+        SolrSearchIndex searchIndex = SolrIndexerDaemon.getInstance().getSearchIndex();
+        searchIndex.writeToIndex(oldDoc);
+        searchIndex.commit(false);
+
+        Indexer indexer = new MetsIndexer(hotfolder);
+        IndexObject indexObj = new IndexObject(UUID.randomUUID().toString());
+        indexObj.getGroupIds().put(SolrConstants.PREFIX_GROUPID + "SERIES", "ID123");
+        ISolrWriteStrategy strategy = AbstractWriteStrategy.create(null, new HashMap<>(), hotfolder);
+        indexer.addGroupDocs(indexObj, strategy);
+
+        List<SolrInputDocument> docsToAdd = ((LazySolrWriteStrategy) strategy).getDocsToAdd();
+        assertEquals(1, docsToAdd.size());
+        assertEquals(SolrSearchIndex.getGroupDocIddoc("ID123"), docsToAdd.get(0).getFieldValue(SolrConstants.IDDOC));
+        assertEquals(Collections.singleton(oldIddoc), indexer.iddocsToDelete);
+    }
+
+    /**
+     * @see Indexer#addGroupDocs(IndexObject,ISolrWriteStrategy)
+     * @verifies add all values of multi valued fields to group doc
+     */
+    @Test
+    void addGroupDocs_shouldAddAllValuesOfMultiValuedFieldsToGroupDoc() throws IOException {
+        Indexer indexer = new MetsIndexer(hotfolder);
+        IndexObject indexObj = new IndexObject(UUID.randomUUID().toString());
+        indexObj.getGroupIds().put(SolrConstants.PREFIX_GROUPID + "PODCAST", "PODCAST123");
+        indexObj.addToLucene("MD_TITLE_PODCAST", "Podcast title");
+        indexObj.addToLucene("MD_SUBJECT_PODCAST", "Arts");
+        indexObj.addToLucene("MD_SUBJECT_PODCAST", "Books");
+        indexObj.addToLucene("MD_SUBJECT_PODCAST", "Arts");
+
+        ISolrWriteStrategy strategy = AbstractWriteStrategy.create(null, new HashMap<>(), hotfolder);
+        indexer.addGroupDocs(indexObj, strategy);
+        List<SolrInputDocument> docs = ((LazySolrWriteStrategy) strategy).getDocsToAdd();
+        assertEquals(1, docs.size());
+        assertEquals(List.of("Arts", "Books"), new ArrayList<>(docs.get(0).getFieldValues("MD_SUBJECT")));
+        assertEquals("Podcast title", docs.get(0).getFieldValue(SolrConstants.LABEL));
+        assertEquals("podcast", docs.get(0).getFieldValue(SolrConstants.DOCSTRCT));
     }
 
     /**

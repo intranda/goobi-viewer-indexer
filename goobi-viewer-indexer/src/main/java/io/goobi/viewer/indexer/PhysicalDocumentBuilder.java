@@ -811,6 +811,8 @@ public class PhysicalDocumentBuilder {
      * @param eleFptr
      * @return List<PhysicalElement>
      * @should add parent page PHYSID to shape docs
+     * @should add time start and end for time areas
+     * @should ignore begin and end for non time areas
      */
     protected List<PhysicalElement> getShapes(Integer order, Element eleFptr) {
         List<PhysicalElement> shapes = new ArrayList<>();
@@ -834,6 +836,17 @@ public class PhysicalDocumentBuilder {
                     shapePage.getDoc().addField("ORDER_PARENT", order);
                     if (eleFptr.getParentElement() != null) {
                         shapePage.getDoc().addField(Indexer.FIELD_PHYSID_PARENT, eleFptr.getParentElement().getAttributeValue("ID"));
+                    }
+                    // Time-based areas (e.g. chapters of an audio file) carry their time range in BEGIN/END
+                    if ("TIME".equalsIgnoreCase(eleArea.getAttributeValue("BETYPE"))) {
+                        String begin = eleArea.getAttributeValue("BEGIN");
+                        String end = eleArea.getAttributeValue("END");
+                        if (StringUtils.isNotBlank(begin)) {
+                            shapePage.getDoc().addField(Indexer.FIELD_TIME_START, begin.trim());
+                        }
+                        if (StringUtils.isNotBlank(end)) {
+                            shapePage.getDoc().addField(Indexer.FIELD_TIME_END, end.trim());
+                        }
                     }
                     shapes.add(shapePage);
                     count++;
