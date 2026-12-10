@@ -1,0 +1,17 @@
+services:
+  # Throwaway Solr for the test suite (empty core "current"); tests clear it after every test.
+  # Started with: docker compose up -d --wait test-solr
+  test-solr:
+    image: ${TEST_SOLR_IMAGE:-nexus.intranda.com:4443/goobi-viewer-docker-solr:develop}
+    environment:
+      SOLR_HEAP: 512m
+    ports:
+      # Loopback only; TEST_SOLR_PORT=0 picks a free port (CI reaches the service through the compose network instead)
+      - "127.0.0.1:${TEST_SOLR_PORT:-18983}:8983"
+    tmpfs:
+      - /var/solr
+    healthcheck:
+      test: ["CMD", "/healthcheck.sh"]
+      interval: 2s
+      timeout: 5s
+      retries: 60

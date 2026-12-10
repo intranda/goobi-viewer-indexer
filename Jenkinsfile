@@ -1,3 +1,21 @@
+// Runs the Maven build in the given image with a throwaway Solr (compose service test-solr) on the same network.
+def buildWithTestSolr(String image, String mavenArgs) {
+  env.TEST_SOLR_PROJECT = "indexer-test-${env.BUILD_TAG}".toLowerCase().replaceAll(/[^a-z0-9_-]/, '-')
+  try {
+    sh "TEST_SOLR_PORT=0 docker compose -p ${env.TEST_SOLR_PROJECT} up -d --wait test-solr"
+    docker.withRegistry('https://nexus.intranda.com:4443/', 'jenkins-docker') {
+      docker.image(image).inside("-v \$HOME/.m2:/var/maven/.m2:z -v \$HOME/.config:/var/maven/.config -v \$HOME/.sonar:/var/maven/.sonar -u 1000 -e _JAVA_OPTIONS=-Duser.home=/var/maven -e MAVEN_CONFIG=/var/maven/.m2 --network ${env.TEST_SOLR_PROJECT}_default") {
+        sh 'git clean -fdx'
+        sh "mvn -f goobi-viewer-indexer/pom.xml ${mavenArgs} -Dtest.solr.url=http://test-solr:8983/solr/current clean verify -U"
+        dependencyCheckPublisher pattern: '**/target/dependency-check-report.xml'
+        stash includes: '**/target/*.jar, */src/main/resources/*.xml, */src/main/resources/other/schema.xml', name:  'app'
+      }
+    }
+  } finally {
+    sh "docker compose -p ${env.TEST_SOLR_PROJECT} down -v || true"
+  }
+}
+
 pipeline {
 
   agent none
@@ -23,20 +41,9 @@ pipeline {
           }
         }
       }
-      agent {
-        docker {
-          label 'controller'
-          image 'nexus.intranda.com:4443/goobi-viewer-testing-index:latest'
-          args '-v $HOME/.m2:/var/maven/.m2:z -v $HOME/.config:/var/maven/.config -v $HOME/.sonar:/var/maven/.sonar -u 1000 -ti -e _JAVA_OPTIONS=-Duser.home=/var/maven -e MAVEN_CONFIG=/var/maven/.m2'
-          registryUrl 'https://nexus.intranda.com:4443/'
-          registryCredentialsId 'jenkins-docker'
-        }
-      }
+      agent {label 'controller'}
       steps {
-        sh 'git clean -fdx'
-        sh 'mvn -f goobi-viewer-indexer/pom.xml -DskipTests=false -DskipDependencyCheck=false -Dcheckstyle.skip=false clean verify -U'
-        dependencyCheckPublisher pattern: '**/target/dependency-check-report.xml'
-        stash includes: '**/target/*.jar, */src/main/resources/*.xml, */src/main/resources/other/schema.xml', name:  'app'
+        buildWithTestSolr('nexus.intranda.com:4443/goobi-viewer-testing-index:latest', '-DskipTests=false -DskipDependencyCheck=false -Dcheckstyle.skip=false')
       }
     }
 
@@ -47,23 +54,68 @@ pipeline {
           tag "v*"
         }
       }
-      agent {
-        docker {
-          label 'controller'
-          image 'nexus.intranda.com:4443/goobi-viewer-testing-index:latest21'
-          args '-v $HOME/.m2:/var/maven/.m2:z -v $HOME/.config:/var/maven/.config -v $HOME/.sonar:/var/maven/.sonar -u 1000 -ti -e _JAVA_OPTIONS=-Duser.home=/var/maven -e MAVEN_CONFIG=/var/maven/.m2'
-          registryUrl 'https://nexus.intranda.com:4443/'
-          registryCredentialsId 'jenkins-docker'
-        }
-      }
+      agent {label 'controller'}
       steps {
-        sh 'git clean -fdx'
-        sh 'mvn -f goobi-viewer-indexer/pom.xml -DskipTests=false -DskipDependencyCheck=false -Dcheckstyle.skip=false -DfailOnSnapshot=true clean verify -U'
-        dependencyCheckPublisher pattern: '**/target/dependency-check-report.xml'
-        stash includes: '**/target/*.jar, */src/main/resources/*.xml, */src/main/resources/other/schema.xml', name:  'app'
+        buildWithTestSolr('nexus.intranda.com:4443/goobi-viewer-testing-index:latest21', '-DskipTests=false -DskipDependencyCheck=false -Dcheckstyle.skip=false -DfailOnSnapshot=true')
       }
     }
 
+
+    stage('test-fixture') {
+      // Indexes the test records of goobi-viewer-test-data with the indexer just built and compares the Solr document counts
+      // per record with the published test index: missing records fail the build, changed counts mark it unstable.
+      when {
+        not {
+          anyOf {
+            branch 'master';
+            tag "v*"
+          }
+        }
+      }
+      agent {label 'controller'}
+      steps {
+        unstash 'app'
+        dir('test-data') {
+          // Kept between builds, so only changed LFS files are downloaded
+          checkout([$class: 'GitSCM', branches: [[name: '*/develop']],
+                    userRemoteConfigs: [[url: 'https://gitea.intranda.com/goobi-viewer/goobi-viewer-test-data.git',
+                                         credentialsId: scm.userRemoteConfigs[0].credentialsId]],
+                    extensions: [[$class: 'GitLFSPull'], [$class: 'CleanCheckout']]])
+        }
+        script {
+          env.FIXTURE_TAG = "test-fixture:${env.BUILD_TAG}".toLowerCase().replaceAll(/[^a-z0-9_:.-]/, '-')
+          env.FIXTURE_PROJECT = "indexer-fixture-${env.BUILD_TAG}".toLowerCase().replaceAll(/[^a-z0-9_-]/, '-')
+          sh 'rm -rf target/indexer-ctx && mkdir -p target/indexer-ctx/usr/local/bin test-data/target && cp goobi-viewer-indexer/target/solr-Indexer.jar target/indexer-ctx/usr/local/bin/solrIndexer.jar'
+          def baseline = 1
+          docker.withRegistry('https://nexus.intranda.com:4443/', 'jenkins-docker') {
+            sh "docker build --build-context indexer=\$PWD/target/indexer-ctx --target fixture -t ${env.FIXTURE_TAG} test-data"
+            sh "docker run --rm ${env.FIXTURE_TAG} cat /opt/fixture/counts.tsv > test-data/target/counts-new.tsv"
+            baseline = sh(returnStatus: true, script: 'docker pull -q nexus.intranda.com:4443/goobi-viewer-test-solr:develop && docker run --rm nexus.intranda.com:4443/goobi-viewer-test-solr:develop cat /opt/fixture/counts.tsv > test-data/target/counts-old.tsv')
+          }
+          if (baseline != 0) {
+            echo 'No published test index yet (goobi-viewer-test-solr:develop): comparison skipped'
+          } else {
+            def result = sh(returnStatus: true, script: """
+              cd test-data && docker compose -p ${env.FIXTURE_PROJECT} run --rm -T -u \$(id -u):\$(id -g) tools \
+                scripts/compare-counts target/counts-old.tsv target/counts-new.tsv > target/compare-counts.txt
+              rc=\$?; cat target/compare-counts.txt; exit \$rc""")
+            if (result != 0) {
+              error 'Test records missing from the index built with this indexer (see compare-counts.txt)'
+            }
+            if (readFile('test-data/target/compare-counts.txt').contains('HINWEIS:')) {
+              unstable 'Solr document counts of test records changed (see compare-counts.txt)'
+            }
+          }
+        }
+      }
+      post {
+        always {
+          sh "docker image rm ${env.FIXTURE_TAG} || true"
+          sh "cd test-data && docker compose -p ${env.FIXTURE_PROJECT} down || true"
+          archiveArtifacts artifacts: 'test-data/target/compare-counts.txt, test-data/target/counts-*.tsv', allowEmptyArchive: true
+        }
+      }
+    }
 
     stage('sonarcloud') {
       when {

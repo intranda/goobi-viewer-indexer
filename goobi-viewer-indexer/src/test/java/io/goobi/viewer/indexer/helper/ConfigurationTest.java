@@ -32,6 +32,7 @@ import org.junit.jupiter.api.Test;
 
 import io.goobi.viewer.indexer.AbstractTest;
 import io.goobi.viewer.indexer.SolrIndexerDaemon;
+import io.goobi.viewer.indexer.TestSolr;
 import io.goobi.viewer.indexer.helper.JDomXP.FileFormat;
 import io.goobi.viewer.indexer.model.SolrConstants.MetadataGroupType;
 import io.goobi.viewer.indexer.model.config.FieldConfig;
@@ -505,7 +506,7 @@ class ConfigurationTest extends AbstractTest {
      */
     @Test
     void getOldSolrUrl_shouldReturnCorrectValue() {
-        assertEquals("https://viewer-testing-index.goobi.io/solr/indexer-testing", SolrIndexerDaemon.getInstance().getConfiguration().getSolrUrl());
+        assertEquals(TestSolr.url(), SolrIndexerDaemon.getInstance().getConfiguration().getSolrUrl());
     }
 
     /**

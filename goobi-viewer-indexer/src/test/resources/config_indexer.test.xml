@@ -11,7 +11,7 @@
 			<console>true</console>
 		</logging>
 
-		<solrUrl>https://viewer-testing-index.goobi.io/solr/indexer-testing</solrUrl>
+		<solrUrl>http://localhost:18983/solr/current</solrUrl>
         <viewerUrl>http://localhost:8080/viewer</viewerUrl>
 
 		<!-- Folder configuration -->
