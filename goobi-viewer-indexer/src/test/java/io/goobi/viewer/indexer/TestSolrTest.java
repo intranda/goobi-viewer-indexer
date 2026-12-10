@@ -19,17 +19,35 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.ResourceLock;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.parallel.Resources;
 
 @ResourceLock(Resources.SYSTEM_PROPERTIES)
 class TestSolrTest {
 
+    private String previousUrl;
+
+    @BeforeEach
+    void setUp() {
+        previousUrl = System.getProperty(TestSolr.URL_PROPERTY);
+    }
+
     @AfterEach
     void tearDown() {
-        System.clearProperty(TestSolr.URL_PROPERTY);
+        // Restore instead of clear: later test classes in this JVM read the URL passed by Surefire
+        if (previousUrl == null) {
+            System.clearProperty(TestSolr.URL_PROPERTY);
+        } else {
+            System.setProperty(TestSolr.URL_PROPERTY, previousUrl);
+        }
     }
 
     /**
@@ -68,5 +86,22 @@ class TestSolrTest {
     @Test
     void isAllowedTestUrl_shouldAcceptComposeServiceName() {
         assertTrue(TestSolr.isAllowedTestUrl("http://test-solr:8983/solr/current"));
+    }
+
+    /**
+     * @see TestSolr#writeConfig(Path,Path)
+     * @verifies replace solr url and keep everything else
+     */
+    @Test
+    void writeConfig_shouldReplaceSolrUrlAndKeepEverythingElse(@TempDir Path dir) throws Exception {
+        System.setProperty(TestSolr.URL_PROPERTY, "http://test-solr:8983/solr/current");
+        Path source = dir.resolve("source.xml");
+        Files.writeString(source, "<config>\n  <init>\n    <solrUrl>http://localhost:18983/solr/current</solrUrl>\n"
+                + "    <viewerUrl>http://localhost:8080/viewer/</viewerUrl>\n  </init>\n</config>\n", StandardCharsets.UTF_8);
+
+        Path written = TestSolr.writeConfig(source, dir.resolve("out/config.xml"));
+
+        assertEquals("<config>\n  <init>\n    <solrUrl>http://test-solr:8983/solr/current</solrUrl>\n"
+                + "    <viewerUrl>http://localhost:8080/viewer/</viewerUrl>\n  </init>\n</config>\n", Files.readString(written, StandardCharsets.UTF_8));
     }
 }

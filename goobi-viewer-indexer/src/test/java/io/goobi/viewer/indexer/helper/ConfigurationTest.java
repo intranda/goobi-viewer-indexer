@@ -32,6 +32,7 @@ import org.junit.jupiter.api.Test;
 
 import io.goobi.viewer.indexer.AbstractTest;
 import io.goobi.viewer.indexer.SolrIndexerDaemon;
+import io.goobi.viewer.indexer.TestSolr;
 import io.goobi.viewer.indexer.helper.JDomXP.FileFormat;
 import io.goobi.viewer.indexer.model.SolrConstants.MetadataGroupType;
 import io.goobi.viewer.indexer.model.config.FieldConfig;
@@ -505,8 +506,7 @@ class ConfigurationTest extends AbstractTest {
      */
     @Test
     void getOldSolrUrl_shouldReturnCorrectValue() {
-        // Fresh instance: the shared test configuration has the URL replaced with the sidecar URL
-        assertEquals("http://localhost:18983/solr/current", new Configuration(TEST_CONFIG_PATH).getSolrUrl());
+        assertEquals(TestSolr.url(), SolrIndexerDaemon.getInstance().getConfiguration().getSolrUrl());
     }
 
     /**

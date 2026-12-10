@@ -26,14 +26,12 @@ import io.goobi.viewer.indexer.helper.Configuration;
  */
 public abstract class AbstractTest {
 
-    public static final String TEST_CONFIG_PATH = new File("src/test/resources/config_indexer.test.xml").getAbsolutePath();
+    public static final String TEST_CONFIG_PATH = TestSolr.testConfigPath();
     public static final String TEST_LOG_CONFIG_PATH = new File("src/test/resources/log4j2.test.xml").getAbsolutePath();
 
     @BeforeAll
     public static void setUpClass() throws Exception {
         System.setProperty("log4j.configurationFile", TEST_LOG_CONFIG_PATH);
-        Configuration config = new Configuration(TEST_CONFIG_PATH);
-        config.overrideValue("init.solrUrl", TestSolr.url());
-        SolrIndexerDaemon.getInstance().injectConfiguration(config);
+        SolrIndexerDaemon.getInstance().injectConfiguration(new Configuration(TEST_CONFIG_PATH));
     }
 }

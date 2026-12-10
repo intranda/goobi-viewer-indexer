@@ -15,6 +15,14 @@
  */
 package io.goobi.viewer.indexer;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.regex.Matcher;
+
 /**
  * Provides the URL of the Solr core the tests write to.
  *
@@ -30,6 +38,7 @@ public final class TestSolr {
     public static final String START_COMMAND = "docker compose up -d --wait test-solr";
 
     private static final String DEFAULT_URL = "http://localhost:18983/solr/current";
+    private static final String SOLR_URL_ELEMENT = "<solrUrl>[^<]*</solrUrl>";
 
     private TestSolr() {
     }
@@ -55,5 +64,39 @@ public final class TestSolr {
      */
     public static boolean isAllowedTestUrl(String url) {
         return url != null && (url.startsWith("http://localhost:") || url.startsWith("http://test-solr:") || url.equals(url()));
+    }
+
+    /**
+     * Writes the test indexer configuration with {@link #url()} as Solr URL to {@code target/}.
+     *
+     * <p>A file instead of an in-memory override, because the configuration reloads itself from its file and several tests create their
+     * own instances from the path.
+     *
+     * @return absolute path of the written configuration
+     */
+    static String testConfigPath() {
+        try {
+            return writeConfig(Paths.get("src/test/resources/config_indexer.test.xml"), Paths.get("target/test-config/config_indexer.test.xml"))
+                    .toAbsolutePath()
+                    .toString();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /**
+     * Copies an indexer configuration and sets its Solr URL to {@link #url()}.
+     *
+     * @param source configuration to copy
+     * @param target file to write
+     * @return target
+     * @throws IOException if reading or writing fails
+     * @should replace solr url and keep everything else
+     */
+    static Path writeConfig(Path source, Path target) throws IOException {
+        String content = Files.readString(source, StandardCharsets.UTF_8)
+                .replaceAll(SOLR_URL_ELEMENT, Matcher.quoteReplacement("<solrUrl>" + url() + "</solrUrl>"));
+        Files.createDirectories(target.toAbsolutePath().getParent());
+        return Files.writeString(target, content, StandardCharsets.UTF_8);
     }
 }
