@@ -32,6 +32,8 @@ public abstract class AbstractTest {
     @BeforeAll
     public static void setUpClass() throws Exception {
         System.setProperty("log4j.configurationFile", TEST_LOG_CONFIG_PATH);
-        SolrIndexerDaemon.getInstance().injectConfiguration(new Configuration(TEST_CONFIG_PATH));
+        Configuration config = new Configuration(TEST_CONFIG_PATH);
+        config.overrideValue("init.solrUrl", TestSolr.url());
+        SolrIndexerDaemon.getInstance().injectConfiguration(config);
     }
 }

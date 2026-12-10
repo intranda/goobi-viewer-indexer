@@ -15,6 +15,7 @@
  */
 package io.goobi.viewer.indexer;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -23,6 +24,7 @@ import org.apache.commons.io.FileUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.solr.client.solrj.SolrClient;
+import org.apache.solr.client.solrj.SolrServerException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
@@ -54,10 +56,13 @@ public abstract class AbstractSolrEnabledTest extends AbstractTest {
     public void setUp() throws Exception {
         String solrUrl = SolrIndexerDaemon.getInstance().getConfiguration().getConfiguration("solrUrl");
 
-        // Only allow localhost and default indexer test URL to avoid erasing production indexes
-        Assertions.assertTrue(
-                solrUrl.startsWith("http://localhost:") || solrUrl.equals("https://viewer-testing-index.goobi.io/solr/indexer-testing"),
-                "Only default or localhost Solr URLs are allowed for testing.");
+        // Tests clear the whole index, so only the local sidecar may be used
+        Assertions.assertTrue(TestSolr.isAllowedTestUrl(solrUrl), "Only localhost or the test-solr sidecar are allowed for testing: " + solrUrl);
+        try (SolrClient pingClient = SolrSearchIndex.getNewSolrClient(solrUrl)) {
+            pingClient.ping();
+        } catch (SolrServerException | IOException e) {
+            Assertions.fail("Test Solr not reachable at " + solrUrl + ". Start it with: " + TestSolr.START_COMMAND);
+        }
 
         SolrIndexerDaemon.getInstance().injectSearchIndex(new SolrSearchIndex(client));
     }

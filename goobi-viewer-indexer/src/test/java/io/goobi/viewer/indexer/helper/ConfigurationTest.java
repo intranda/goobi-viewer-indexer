@@ -505,7 +505,8 @@ class ConfigurationTest extends AbstractTest {
      */
     @Test
     void getOldSolrUrl_shouldReturnCorrectValue() {
-        assertEquals("https://viewer-testing-index.goobi.io/solr/indexer-testing", SolrIndexerDaemon.getInstance().getConfiguration().getSolrUrl());
+        // Fresh instance: the shared test configuration has the URL replaced with the sidecar URL
+        assertEquals("http://localhost:18983/solr/current", new Configuration(TEST_CONFIG_PATH).getSolrUrl());
     }
 
     /**
