@@ -1,3 +1,21 @@
+// Runs the Maven build in the given image with a throwaway Solr (compose service test-solr) on the same network.
+def buildWithTestSolr(String image, String mavenArgs) {
+  env.TEST_SOLR_PROJECT = "indexer-test-${env.BUILD_TAG}".toLowerCase().replaceAll(/[^a-z0-9_-]/, '-')
+  try {
+    sh "TEST_SOLR_PORT=0 docker compose -p ${env.TEST_SOLR_PROJECT} up -d --wait test-solr"
+    docker.withRegistry('https://nexus.intranda.com:4443/', 'jenkins-docker') {
+      docker.image(image).inside("-v \$HOME/.m2:/var/maven/.m2:z -v \$HOME/.config:/var/maven/.config -v \$HOME/.sonar:/var/maven/.sonar -u 1000 -e _JAVA_OPTIONS=-Duser.home=/var/maven -e MAVEN_CONFIG=/var/maven/.m2 --network ${env.TEST_SOLR_PROJECT}_default") {
+        sh 'git clean -fdx'
+        sh "mvn -f goobi-viewer-indexer/pom.xml ${mavenArgs} -Dtest.solr.url=http://test-solr:8983/solr/current clean verify -U"
+        dependencyCheckPublisher pattern: '**/target/dependency-check-report.xml'
+        stash includes: '**/target/*.jar, */src/main/resources/*.xml, */src/main/resources/other/schema.xml', name:  'app'
+      }
+    }
+  } finally {
+    sh "docker compose -p ${env.TEST_SOLR_PROJECT} down -v || true"
+  }
+}
+
 pipeline {
 
   agent none
@@ -23,20 +41,9 @@ pipeline {
           }
         }
       }
-      agent {
-        docker {
-          label 'controller'
-          image 'nexus.intranda.com:4443/goobi-viewer-testing-index:latest'
-          args '-v $HOME/.m2:/var/maven/.m2:z -v $HOME/.config:/var/maven/.config -v $HOME/.sonar:/var/maven/.sonar -u 1000 -ti -e _JAVA_OPTIONS=-Duser.home=/var/maven -e MAVEN_CONFIG=/var/maven/.m2'
-          registryUrl 'https://nexus.intranda.com:4443/'
-          registryCredentialsId 'jenkins-docker'
-        }
-      }
+      agent {label 'controller'}
       steps {
-        sh 'git clean -fdx'
-        sh 'mvn -f goobi-viewer-indexer/pom.xml -DskipTests=false -DskipDependencyCheck=false -Dcheckstyle.skip=false clean verify -U'
-        dependencyCheckPublisher pattern: '**/target/dependency-check-report.xml'
-        stash includes: '**/target/*.jar, */src/main/resources/*.xml, */src/main/resources/other/schema.xml', name:  'app'
+        buildWithTestSolr('nexus.intranda.com:4443/goobi-viewer-testing-index:latest', '-DskipTests=false -DskipDependencyCheck=false -Dcheckstyle.skip=false')
       }
     }
 
@@ -47,20 +54,9 @@ pipeline {
           tag "v*"
         }
       }
-      agent {
-        docker {
-          label 'controller'
-          image 'nexus.intranda.com:4443/goobi-viewer-testing-index:latest21'
-          args '-v $HOME/.m2:/var/maven/.m2:z -v $HOME/.config:/var/maven/.config -v $HOME/.sonar:/var/maven/.sonar -u 1000 -ti -e _JAVA_OPTIONS=-Duser.home=/var/maven -e MAVEN_CONFIG=/var/maven/.m2'
-          registryUrl 'https://nexus.intranda.com:4443/'
-          registryCredentialsId 'jenkins-docker'
-        }
-      }
+      agent {label 'controller'}
       steps {
-        sh 'git clean -fdx'
-        sh 'mvn -f goobi-viewer-indexer/pom.xml -DskipTests=false -DskipDependencyCheck=false -Dcheckstyle.skip=false -DfailOnSnapshot=true clean verify -U'
-        dependencyCheckPublisher pattern: '**/target/dependency-check-report.xml'
-        stash includes: '**/target/*.jar, */src/main/resources/*.xml, */src/main/resources/other/schema.xml', name:  'app'
+        buildWithTestSolr('nexus.intranda.com:4443/goobi-viewer-testing-index:latest21', '-DskipTests=false -DskipDependencyCheck=false -Dcheckstyle.skip=false -DfailOnSnapshot=true')
       }
     }
 
