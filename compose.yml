@@ -2,7 +2,7 @@ services:
   # Throwaway Solr for the test suite (empty core "current"); tests clear it after every test.
   # Started with: docker compose up -d --wait test-solr
   test-solr:
-    image: ${TEST_SOLR_IMAGE:-nexus.intranda.com:4443/goobi-viewer-docker-solr:feature_standalone}
+    image: ${TEST_SOLR_IMAGE:-nexus.intranda.com:4443/goobi-viewer-docker-solr:develop}
     environment:
       SOLR_HEAP: 512m
     ports:
