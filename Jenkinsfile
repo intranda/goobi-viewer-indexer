@@ -61,6 +61,62 @@ pipeline {
     }
 
 
+    stage('test-fixture') {
+      // Indexes the test records of goobi-viewer-test-data with the indexer just built and compares the Solr document counts
+      // per record with the published test index: missing records fail the build, changed counts mark it unstable.
+      when {
+        not {
+          anyOf {
+            branch 'master';
+            tag "v*"
+          }
+        }
+      }
+      agent {label 'controller'}
+      steps {
+        unstash 'app'
+        dir('test-data') {
+          // Kept between builds, so only changed LFS files are downloaded
+          checkout([$class: 'GitSCM', branches: [[name: '*/develop']],
+                    userRemoteConfigs: [[url: 'https://gitea.intranda.com/goobi-viewer/goobi-viewer-test-data.git',
+                                         credentialsId: scm.userRemoteConfigs[0].credentialsId]],
+                    extensions: [[$class: 'GitLFSPull'], [$class: 'CleanCheckout']]])
+        }
+        script {
+          env.FIXTURE_TAG = "test-fixture:${env.BUILD_TAG}".toLowerCase().replaceAll(/[^a-z0-9_:.-]/, '-')
+          env.FIXTURE_PROJECT = "indexer-fixture-${env.BUILD_TAG}".toLowerCase().replaceAll(/[^a-z0-9_-]/, '-')
+          sh 'rm -rf target/indexer-ctx && mkdir -p target/indexer-ctx/usr/local/bin test-data/target && cp goobi-viewer-indexer/target/solr-Indexer.jar target/indexer-ctx/usr/local/bin/solrIndexer.jar'
+          def baseline = 1
+          docker.withRegistry('https://nexus.intranda.com:4443/', 'jenkins-docker') {
+            sh "docker build --build-context indexer=\$PWD/target/indexer-ctx --target fixture -t ${env.FIXTURE_TAG} test-data"
+            sh "docker run --rm ${env.FIXTURE_TAG} cat /opt/fixture/counts.tsv > test-data/target/counts-new.tsv"
+            baseline = sh(returnStatus: true, script: 'docker pull -q nexus.intranda.com:4443/goobi-viewer-test-solr:develop && docker run --rm nexus.intranda.com:4443/goobi-viewer-test-solr:develop cat /opt/fixture/counts.tsv > test-data/target/counts-old.tsv')
+          }
+          if (baseline != 0) {
+            echo 'No published test index yet (goobi-viewer-test-solr:develop): comparison skipped'
+          } else {
+            def result = sh(returnStatus: true, script: """
+              cd test-data && docker compose -p ${env.FIXTURE_PROJECT} run --rm -T -u \$(id -u):\$(id -g) tools \
+                scripts/compare-counts target/counts-old.tsv target/counts-new.tsv > target/compare-counts.txt
+              rc=\$?; cat target/compare-counts.txt; exit \$rc""")
+            if (result != 0) {
+              error 'Test records missing from the index built with this indexer (see compare-counts.txt)'
+            }
+            if (readFile('test-data/target/compare-counts.txt').contains('HINWEIS:')) {
+              unstable 'Solr document counts of test records changed (see compare-counts.txt)'
+            }
+          }
+        }
+      }
+      post {
+        always {
+          sh "docker image rm ${env.FIXTURE_TAG} || true"
+          sh "cd test-data && docker compose -p ${env.FIXTURE_PROJECT} down || true"
+          archiveArtifacts artifacts: 'test-data/target/compare-counts.txt, test-data/target/counts-*.tsv', allowEmptyArchive: true
+        }
+      }
+    }
+
     stage('sonarcloud') {
       when {
         anyOf {
