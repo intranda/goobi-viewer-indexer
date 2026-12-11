@@ -2,8 +2,8 @@
 def buildWithTestSolr(String image, String mavenArgs) {
   env.TEST_SOLR_PROJECT = "indexer-test-${env.BUILD_TAG}".toLowerCase().replaceAll(/[^a-z0-9_-]/, '-')
   try {
-    sh "TEST_SOLR_PORT=0 docker compose -p ${env.TEST_SOLR_PROJECT} up -d --wait test-solr"
     docker.withRegistry('https://nexus.intranda.com:4443/', 'jenkins-docker') {
+      sh "TEST_SOLR_PORT=0 docker compose -p ${env.TEST_SOLR_PROJECT} up -d --wait test-solr"
       docker.image(image).inside("-v \$HOME/.m2:/var/maven/.m2:z -v \$HOME/.config:/var/maven/.config -v \$HOME/.sonar:/var/maven/.sonar -u 1000 -e _JAVA_OPTIONS=-Duser.home=/var/maven -e MAVEN_CONFIG=/var/maven/.m2 --network ${env.TEST_SOLR_PROJECT}_default") {
         sh 'git clean -fdx'
         sh "mvn -f goobi-viewer-indexer/pom.xml ${mavenArgs} -Dtest.solr.url=http://test-solr:8983/solr/current clean verify -U"
@@ -75,32 +75,45 @@ pipeline {
       agent {label 'controller'}
       steps {
         unstash 'app'
-        dir('test-data') {
-          // Kept between builds, so only changed LFS files are downloaded
-          checkout([$class: 'GitSCM', branches: [[name: '*/develop']],
-                    userRemoteConfigs: [[url: 'https://gitea.intranda.com/goobi-viewer/goobi-viewer-test-data.git',
-                                         credentialsId: scm.userRemoteConfigs[0].credentialsId]],
-                    extensions: [[$class: 'GitLFSPull'], [$class: 'CleanCheckout']]])
-        }
         script {
           env.FIXTURE_TAG = "test-fixture:${env.BUILD_TAG}".toLowerCase().replaceAll(/[^a-z0-9_:.-]/, '-')
           env.FIXTURE_PROJECT = "indexer-fixture-${env.BUILD_TAG}".toLowerCase().replaceAll(/[^a-z0-9_-]/, '-')
+          def baselineImage = 'nexus.intranda.com:4443/goobi-viewer-test-solr:develop'
+          def baselineCommit = ''
+          docker.withRegistry('https://nexus.intranda.com:4443/', 'jenkins-docker') {
+            if (sh(returnStatus: true, script: "docker pull -q ${baselineImage}") == 0) {
+              baselineCommit = sh(returnStdout: true,
+                                  script: "docker inspect -f '{{index .Config.Labels \"org.goobi.testdata.commit\"}}' ${baselineImage}").trim()
+            }
+          }
+          // Same test data as the baseline image, so that differences come from the indexer only
+          def revision = baselineCommit ==~ /[0-9a-f]{40}/ ? baselineCommit : '*/develop'
+          dir('test-data') {
+            // Kept between builds, so only changed LFS files are downloaded
+            checkout([$class: 'GitSCM', branches: [[name: revision]],
+                      userRemoteConfigs: [[url: 'https://gitea.intranda.com/goobi-viewer/goobi-viewer-test-data.git',
+                                           credentialsId: scm.userRemoteConfigs[0].credentialsId]],
+                      extensions: [[$class: 'GitLFSPull'], [$class: 'CleanCheckout']]])
+          }
           sh 'rm -rf target/indexer-ctx && mkdir -p target/indexer-ctx/usr/local/bin test-data/target && cp goobi-viewer-indexer/target/solr-Indexer.jar target/indexer-ctx/usr/local/bin/solrIndexer.jar'
-          def baseline = 1
           docker.withRegistry('https://nexus.intranda.com:4443/', 'jenkins-docker') {
             sh "docker build --build-context indexer=\$PWD/target/indexer-ctx --target fixture -t ${env.FIXTURE_TAG} test-data"
             sh "docker run --rm ${env.FIXTURE_TAG} cat /opt/fixture/counts.tsv > test-data/target/counts-new.tsv"
-            baseline = sh(returnStatus: true, script: 'docker pull -q nexus.intranda.com:4443/goobi-viewer-test-solr:develop && docker run --rm nexus.intranda.com:4443/goobi-viewer-test-solr:develop cat /opt/fixture/counts.tsv > test-data/target/counts-old.tsv')
           }
-          if (baseline != 0) {
-            echo 'No published test index yet (goobi-viewer-test-solr:develop): comparison skipped'
+          if (revision == '*/develop') {
+            echo "No published test index with a test data commit (${baselineImage}): comparison skipped"
           } else {
+            sh "docker run --rm ${baselineImage} cat /opt/fixture/counts.tsv > test-data/target/counts-old.tsv"
+            // compare-counts: exit 0 = same records, 1 = records missing; anything else is a broken comparison
             def result = sh(returnStatus: true, script: """
+              set +e
               cd test-data && docker compose -p ${env.FIXTURE_PROJECT} run --rm -T -u \$(id -u):\$(id -g) tools \
                 scripts/compare-counts target/counts-old.tsv target/counts-new.tsv > target/compare-counts.txt
               rc=\$?; cat target/compare-counts.txt; exit \$rc""")
-            if (result != 0) {
+            if (result == 1) {
               error 'Test records missing from the index built with this indexer (see compare-counts.txt)'
+            } else if (result != 0) {
+              error "Comparison of the Solr document counts failed with exit code ${result}"
             }
             if (readFile('test-data/target/compare-counts.txt').contains('HINWEIS:')) {
               unstable 'Solr document counts of test records changed (see compare-counts.txt)'

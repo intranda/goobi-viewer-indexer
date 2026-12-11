@@ -89,6 +89,25 @@ class TestSolrTest {
     }
 
     /**
+     * @see TestSolr#isAllowedTestUrl(String)
+     * @verifies reject foreign host even when set as property
+     */
+    @Test
+    void isAllowedTestUrl_shouldRejectForeignHostEvenWhenSetAsProperty() {
+        System.setProperty(TestSolr.URL_PROPERTY, "https://customer.example.org/solr/collection1");
+        assertFalse(TestSolr.isAllowedTestUrl(TestSolr.url()));
+    }
+
+    /**
+     * @see TestSolr#isAllowedTestUrl(String)
+     * @verifies accept loopback address
+     */
+    @Test
+    void isAllowedTestUrl_shouldAcceptLoopbackAddress() {
+        assertTrue(TestSolr.isAllowedTestUrl("http://127.0.0.1:18984/solr/current"));
+    }
+
+    /**
      * @see TestSolr#writeConfig(Path,Path)
      * @verifies replace solr url and keep everything else
      */
@@ -102,6 +121,7 @@ class TestSolrTest {
         Path written = TestSolr.writeConfig(source, dir.resolve("out/config.xml"));
 
         assertEquals("<config>\n  <init>\n    <solrUrl>http://test-solr:8983/solr/current</solrUrl>\n"
-                + "    <viewerUrl>http://localhost:8080/viewer/</viewerUrl>\n  </init>\n</config>\n", Files.readString(written, StandardCharsets.UTF_8));
+                + "    <viewerUrl>http://localhost:8080/viewer/</viewerUrl>\n  </init>\n</config>\n",
+                Files.readString(written, StandardCharsets.UTF_8));
     }
 }
