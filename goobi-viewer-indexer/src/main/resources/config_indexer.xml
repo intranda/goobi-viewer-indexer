@@ -15,7 +15,7 @@
 		</logging>
 
 		<!-- Main Solr index URL -->
-		<solrUrl>https://viewer-testing-index.goobi.io/solr/indexer-andrey</solrUrl>
+		<solrUrl>http://localhost:8983/solr/current</solrUrl>
 		<!-- Old Solr index URL (for migration purposes) -->
 		<!-- <oldSolrUrl></oldSolrUrl> -->
 		<viewerUrl>http://localhost:8080/viewer/</viewerUrl>
