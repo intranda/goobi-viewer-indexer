@@ -846,19 +846,25 @@ public final class SolrSearchIndex {
      * @should collect iddocs of existing group docs with different iddoc
      * @should keep earliest creation date of existing group docs
      * @should ignore non group docs with same pi
+     * @should keep thumbnail of existing group doc if no new thumbnail given
+     * @should replace thumbnail of existing group doc if new thumbnail given
      */
     public SolrInputDocument checkAndCreateGroupDoc(String groupIdField, String groupId, Map<String, List<String>> metadata,
             Collection<String> obsoleteIddocs) {
         try {
             String iddoc = getGroupDocIddoc(groupId);
             SolrDocumentList docs = search("+" + SolrConstants.PI + ":\"" + groupId + "\" +" + SolrConstants.DOCTYPE + ":" + DocType.GROUP.name(),
-                    Arrays.asList(SolrConstants.IDDOC, SolrConstants.DATECREATED));
+                    Arrays.asList(SolrConstants.IDDOC, SolrConstants.DATECREATED, SolrConstants.THUMBNAIL));
             long now = System.currentTimeMillis();
             long dateCreated = now;
+            String oldThumbnail = null;
             for (SolrDocument oldDoc : docs) {
                 Object oldDateCreated = oldDoc.getFieldValue(SolrConstants.DATECREATED);
                 if (oldDateCreated != null) {
                     dateCreated = Math.min(dateCreated, Long.parseLong(String.valueOf(oldDateCreated)));
+                }
+                if (oldThumbnail == null && oldDoc.getFieldValue(SolrConstants.THUMBNAIL) != null) {
+                    oldThumbnail = String.valueOf(oldDoc.getFirstValue(SolrConstants.THUMBNAIL));
                 }
                 String oldIddoc = (String) oldDoc.getFieldValue(SolrConstants.IDDOC);
                 if (obsoleteIddocs != null && oldIddoc != null && !oldIddoc.equals(iddoc)) {
@@ -890,6 +896,11 @@ public final class SolrSearchIndex {
                         }
                     }
                 }
+            }
+            // The group doc is rebuilt from whichever member is indexed last; a member without a teaser image must not drop
+            // the thumbnail another member provided
+            if (oldThumbnail != null && doc.getFieldValue(SolrConstants.THUMBNAIL) == null) {
+                doc.setField(SolrConstants.THUMBNAIL, oldThumbnail);
             }
             doc.setField(SolrConstants.DEFAULT, sbDefault.toString().trim());
             return doc;

@@ -178,6 +178,47 @@ class SolrSearchIndexTest extends AbstractSolrEnabledTest {
 
     /**
      * @see SolrSearchIndex#checkAndCreateGroupDoc(String,String,Map,Collection)
+     * @verifies keep thumbnail of existing group doc if no new thumbnail given
+     */
+    @Test
+    void checkAndCreateGroupDoc_shouldKeepThumbnailOfExistingGroupDocIfNoNewThumbnailGiven() throws Exception {
+        Map<String, List<String>> moreMetadata = new HashMap<>();
+        moreMetadata.put(SolrConstants.THUMBNAIL, List.of("member1/teaser.jpg"));
+        SolrInputDocument doc = searchIndex.checkAndCreateGroupDoc(SolrConstants.PREFIX_GROUPID + "TEST", "id10T", moreMetadata, null);
+        Assertions.assertNotNull(doc);
+        searchIndex.writeToIndex(doc);
+        searchIndex.commit(false);
+
+        // Another member of the same group without a teaser image
+        moreMetadata = new HashMap<>();
+        moreMetadata.put("MD_TITLE", List.of("title"));
+        SolrInputDocument doc2 = searchIndex.checkAndCreateGroupDoc(SolrConstants.PREFIX_GROUPID + "TEST", "id10T", moreMetadata, null);
+        Assertions.assertNotNull(doc2);
+        Assertions.assertEquals("member1/teaser.jpg", doc2.getFieldValue(SolrConstants.THUMBNAIL));
+    }
+
+    /**
+     * @see SolrSearchIndex#checkAndCreateGroupDoc(String,String,Map,Collection)
+     * @verifies replace thumbnail of existing group doc if new thumbnail given
+     */
+    @Test
+    void checkAndCreateGroupDoc_shouldReplaceThumbnailOfExistingGroupDocIfNewThumbnailGiven() throws Exception {
+        Map<String, List<String>> moreMetadata = new HashMap<>();
+        moreMetadata.put(SolrConstants.THUMBNAIL, List.of("member1/teaser.jpg"));
+        SolrInputDocument doc = searchIndex.checkAndCreateGroupDoc(SolrConstants.PREFIX_GROUPID + "TEST", "id10T", moreMetadata, null);
+        Assertions.assertNotNull(doc);
+        searchIndex.writeToIndex(doc);
+        searchIndex.commit(false);
+
+        moreMetadata = new HashMap<>();
+        moreMetadata.put(SolrConstants.THUMBNAIL, List.of("member2/teaser.jpg"));
+        SolrInputDocument doc2 = searchIndex.checkAndCreateGroupDoc(SolrConstants.PREFIX_GROUPID + "TEST", "id10T", moreMetadata, null);
+        Assertions.assertNotNull(doc2);
+        Assertions.assertEquals("member2/teaser.jpg", doc2.getFieldValue(SolrConstants.THUMBNAIL));
+    }
+
+    /**
+     * @see SolrSearchIndex#checkAndCreateGroupDoc(String,String,Map,Collection)
      * @verifies add default field
      */
     @Test
