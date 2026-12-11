@@ -17,10 +17,13 @@ package io.goobi.viewer.indexer;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Set;
 import java.util.regex.Matcher;
 
 /**
@@ -38,6 +41,7 @@ public final class TestSolr {
     public static final String START_COMMAND = "docker compose up -d --wait test-solr";
 
     private static final String DEFAULT_URL = "http://localhost:18983/solr/current";
+    private static final Set<String> ALLOWED_HOSTS = Set.of("localhost", "127.0.0.1", "test-solr");
     private static final String SOLR_URL_ELEMENT = "<solrUrl>[^<]*</solrUrl>";
 
     private TestSolr() {
@@ -57,13 +61,25 @@ public final class TestSolr {
     /**
      * Checks whether tests may write to (and clear) the Solr core at the given URL.
      *
+     * <p>Only the host counts, also for a URL passed as system property, so that no setting can point the tests at a real index.
+     *
      * @param url Solr core URL
-     * @return true for localhost, the compose service {@code test-solr} and the configured test URL
+     * @return true for http URLs on localhost, 127.0.0.1 or the compose service {@code test-solr}
      * @should reject foreign host
+     * @should reject foreign host even when set as property
      * @should accept compose service name
+     * @should accept loopback address
      */
     public static boolean isAllowedTestUrl(String url) {
-        return url != null && (url.startsWith("http://localhost:") || url.startsWith("http://test-solr:") || url.equals(url()));
+        if (url == null) {
+            return false;
+        }
+        try {
+            URI uri = new URI(url);
+            return "http".equals(uri.getScheme()) && ALLOWED_HOSTS.contains(uri.getHost());
+        } catch (URISyntaxException e) {
+            return false;
+        }
     }
 
     /**
